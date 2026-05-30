@@ -1,0 +1,519 @@
+﻿@page "/orders"
+@using System
+@using System.Collections.Generic
+@using System.Linq
+
+<link rel="stylesheet" href="css/orders.css" />
+
+<!-- Header -->
+<div class="orders-header">
+    <div class="header-content">
+        <h1>Order Management</h1>
+        <p class="header-subtitle">Manage all active orders in real-time</p>
+    </div>
+    <div class="header-stats">
+        <div class="stat-badge">
+            <span class="stat-label">Total Orders</span>
+            <span class="stat-value">@AllOrders.Count</span>
+        </div>
+        <div class="stat-badge">
+            <span class="stat-label">In Progress</span>
+            <span class="stat-value">@AllOrders.Count(o => o.Status != "paid")</span>
+        </div>
+        <div class="stat-badge">
+            <span class="stat-label">Ready</span>
+            <span class="stat-value">@AllOrders.Count(o => o.Status == "ready")</span>
+        </div>
+    </div>
+</div>
+
+<!-- Search & Filters Section -->
+<div class="search-filters-section">
+    <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+        </svg>
+        <input type="text"
+               placeholder="Search by Order #, Table, or Item..."
+               @bind="searchQuery"
+               @oninput="FilterOrders" />
+    </div>
+
+    <div class="filter-buttons">
+        <button class="filter-btn @(selectedFilter == "all" ? "active" : "")"
+                @onclick='() => SetFilter("all")'>
+            All Orders
+        </button>
+        <button class="filter-btn @(selectedFilter == "pending" ? "active" : "")"
+                @onclick='() => SetFilter("pending")'>
+            Pending
+        </button>
+        <button class="filter-btn @(selectedFilter == "preparing" ? "active" : "")"
+                @onclick='() => SetFilter("preparing")'>
+            Preparing
+        </button>
+        <button class="filter-btn @(selectedFilter == "ready" ? "active" : "")"
+                @onclick='() => SetFilter("ready")'>
+            Ready
+        </button>
+        <button class="filter-btn @(selectedFilter == "paid" ? "active" : "")"
+                @onclick='() => SetFilter("paid")'>
+            Completed
+        </button>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs-section">
+    <button class="tab-btn @(selectedTab == "dine-in" ? "active" : "")"
+            @onclick='() => SelectTab("dine-in")'>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 9l12 0"></path>
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <path d="M5 21h14"></path>
+        </svg>
+        <span>Dine-In</span>
+        <span class="tab-badge">@(OrdersFiltered.Count(o => o.Type == "dine-in"))</span>
+    </button>
+    <button class="tab-btn @(selectedTab == "take-out" ? "active" : "")"
+            @onclick='() => SelectTab("take-out")'>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+        </svg>
+        <span>Take-Out</span>
+        <span class="tab-badge">@(OrdersFiltered.Count(o => o.Type == "take-out"))</span>
+    </button>
+    <button class="tab-btn @(selectedTab == "completed" ? "active" : "")"
+            @onclick='() => SelectTab("completed")'>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span>Completed</span>
+        <span class="tab-badge">@(OrdersFiltered.Count(o => o.Status == "paid"))</span>
+    </button>
+</div>
+
+<!-- Orders Grid -->
+<div class="orders-list-section">
+    @if (OrdersFiltered.Count == 0)
+    {
+        <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z"></path>
+            </svg>
+            <p>No orders found</p>
+            <span class="empty-hint">Try adjusting your filters</span>
+        </div>
+    }
+    else
+    {
+        <div class="orders-grid">
+            @foreach (var order in OrdersFiltered)
+            {
+                <div class="order-card order-@order.Status" @onclick="() => SelectOrder(order.Id)">
+                    <!-- Card Header -->
+                    <div class="order-card-header">
+                        <div class="order-id-badge">
+                            <span class="order-number">#@order.OrderNumber</span>
+                        </div>
+                        <div class="order-badges">
+                            <span class="order-type-badge @order.Type">
+                                @if (order.Type == "dine-in")
+                                {
+                                    <span>🍽️ Dine-In</span>
+                                }
+                                else
+                                {
+                                    <span>🛍️ Take-Out</span>
+                                }
+                            </span>
+                            <span class="order-status-badge @order.Status">@order.Status</span>
+                        </div>
+                    </div>
+
+                    <!-- Card Content -->
+                    <div class="order-card-content">
+                        <!-- Order Details Grid -->
+                        <div class="order-details-grid">
+                            @if (!string.IsNullOrEmpty(order.Table))
+                            {
+                                <div class="detail-item">
+                                    <span class="detail-label">Table</span>
+                                    <span class="detail-value">@order.Table</span>
+                                </div>
+                            }
+                            <div class="detail-item">
+                                <span class="detail-label">Items</span>
+                                <span class="detail-value">@order.ItemCount</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Time</span>
+                                <span class="detail-value time-badge">@order.ElapsedTime</span>
+                            </div>
+                        </div>
+
+                        <!-- Items Preview -->
+                        <div class="items-preview">
+                            @foreach (var item in order.Items.Take(2))
+                            {
+                                <div class="item-preview">
+                                    <span class="item-qty">@item.Quantity×</span>
+                                    <span class="item-name">@item.Name</span>
+                                </div>
+                            }
+                            @if (order.Items.Count > 2)
+                            {
+                                <div class="items-more">+@(order.Items.Count - 2) more items</div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Card Footer -->
+                    <div class="order-card-footer">
+                        <div class="order-price">
+                            <span class="price-label">Total</span>
+                            <span class="price-value">₱@order.Total.ToString("0.00")</span>
+                        </div>
+                        <button class="btn-view" @onclick:stopPropagation="true" @onclick="() => ViewOrderDetails(order.Id)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            View
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<!-- Order Details Panel -->
+@if (selectedOrderId.HasValue)
+{
+    <div class="panel-overlay" @onclick="CloseOrderDetails"></div>
+
+    <div class="order-details-panel">
+        <div class="panel-header">
+            <div class="panel-header-content">
+                <h2>Order #@SelectedOrder.OrderNumber</h2>
+                <p class="panel-subtitle">@SelectedOrder.Status.ToUpper() • @SelectedOrder.ElapsedTime elapsed</p>
+            </div>
+            <button class="btn-close" @onclick="CloseOrderDetails">×</button>
+        </div>
+
+        @if (SelectedOrder != null)
+        {
+            <div class="panel-content">
+                <!-- Order Information -->
+                <div class="panel-section">
+                    <h3>Order Information</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>Order Type</label>
+                            <div class="info-badge @SelectedOrder.Type">
+                                @SelectedOrder.Type
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(SelectedOrder.Table))
+                        {
+                            <div class="info-item">
+                                <label>Table</label>
+                                <p>@SelectedOrder.Table</p>
+                            </div>
+                        }
+                        <div class="info-item">
+                            <label>Status</label>
+                            <div class="info-badge @SelectedOrder.Status">
+                                @SelectedOrder.Status
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <label>Time</label>
+                            <p>@SelectedOrder.ElapsedTime</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Items Ordered -->
+                <div class="panel-section">
+                    <h3>Items Ordered</h3>
+                    <div class="items-list">
+                        @foreach (var item in SelectedOrder.Items)
+                        {
+                            <div class="item-row">
+                                <div class="item-details">
+                                    <p class="item-main">@item.Quantity × @item.Name</p>
+                                    @if (!string.IsNullOrEmpty(item.Customization))
+                                    {
+                                        <p class="item-meta">→ @item.Customization</p>
+                                    }
+                                    @if (!string.IsNullOrEmpty(item.SpecialInstructions))
+                                    {
+                                        <p class="item-meta">📝 @item.SpecialInstructions</p>
+                                    }
+                                </div>
+                                <p class="item-price">₱@item.Price.ToString("0.00")</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="panel-section">
+                    <h3>Summary</h3>
+                    <div class="summary-table">
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span>₱@((SelectedOrder.Total * 0.85m).ToString("0.00"))</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Tax (10%)</span>
+                            <span>₱@((SelectedOrder.Total * 0.10m).ToString("0.00"))</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Total Amount</span>
+                            <span>₱@SelectedOrder.Total.ToString("0.00")</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Special Instructions -->
+                @if (!string.IsNullOrEmpty(SelectedOrder.SpecialInstructions))
+                {
+                    <div class="panel-section">
+                        <h3>Special Instructions</h3>
+                        <div class="special-instructions">
+                            @SelectedOrder.SpecialInstructions
+                        </div>
+                    </div>
+                }
+
+                <!-- Payment Status -->
+                <div class="panel-section">
+                    <h3>Payment Status</h3>
+                    <div class="payment-status-box @(SelectedOrder.Status == "paid" ? "paid" : "pending")">
+                        @if (SelectedOrder.Status == "paid")
+                        {
+                            <span class="status-icon">✓</span>
+                            <span>Paid</span>
+                        }
+                        else
+                        {
+                            <span class="status-icon">⏳</span>
+                            <span>Pending</span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sticky Action Buttons -->
+            <div class="panel-actions">
+                @if (SelectedOrder.Status == "pending")
+                {
+                    <button class="action-btn btn-accept" @onclick='() => UpdateOrderStatus(SelectedOrder.Id, "preparing")'>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Accept Order
+                    </button>
+                }
+                @if (SelectedOrder.Status == "preparing")
+                {
+                    <button class="action-btn btn-ready" @onclick='() => UpdateOrderStatus(SelectedOrder.Id, "ready")'>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        Mark Ready
+                    </button>
+                }
+                @if (SelectedOrder.Status == "ready")
+                {
+                    <button class="action-btn btn-paid" @onclick='() => UpdateOrderStatus(SelectedOrder.Id, "paid")'>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                            <line x1="1" y1="10" x2="23" y2="10"></line>
+                        </svg>
+                        Mark Paid
+                    </button>
+                }
+                <button class="action-btn btn-print" @onclick="PrintReceipt">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                    </svg>
+                    Print Receipt
+                </button>
+                <button class="action-btn btn-cancel" @onclick="CloseOrderDetails">
+                    Cancel
+                </button>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private string searchQuery = "";
+    private string selectedFilter = "all";
+    private string selectedTab = "dine-in";
+    private int? selectedOrderId = null;
+
+    private class OrderItem
+    {
+        public int Quantity { get; set; }
+        public string Name { get; set; }
+        public decimal Price { get; set; }
+        public string Customization { get; set; }
+        public string SpecialInstructions { get; set; }
+    }
+
+    private class Order
+    {
+        public int Id { get; set; }
+        public int OrderNumber { get; set; }
+        public string Type { get; set; }
+        public string Table { get; set; }
+        public string Status { get; set; }
+        public List<OrderItem> Items { get; set; }
+        public decimal Total { get; set; }
+        public string ElapsedTime { get; set; }
+        public string SpecialInstructions { get; set; }
+        public int ItemCount => Items.Sum(i => i.Quantity);
+    }
+
+    private List<Order> AllOrders = new()
+    {
+        new Order
+        {
+            Id = 1,
+            OrderNumber = 102,
+            Type = "dine-in",
+            Table = "4",
+            Status = "pending",
+            Items = new List<OrderItem>
+            {
+                new OrderItem { Quantity = 2, Name = "Latte", Price = 5.50m, Customization = "Extra shot", SpecialInstructions = "" },
+                new OrderItem { Quantity = 1, Name = "Croissant", Price = 4.50m, Customization = "", SpecialInstructions = "Warmed up" }
+            },
+            Total = 15.50m,
+            ElapsedTime = "6 mins",
+            SpecialInstructions = ""
+        },
+        new Order
+        {
+            Id = 2,
+            OrderNumber = 103,
+            Type = "dine-in",
+            Table = "2",
+            Status = "preparing",
+            Items = new List<OrderItem>
+            {
+                new OrderItem { Quantity = 1, Name = "Espresso", Price = 3.50m, Customization = "", SpecialInstructions = "Double shot" },
+                new OrderItem { Quantity = 1, Name = "Cappuccino", Price = 4.50m, Customization = "Oat milk", SpecialInstructions = "" }
+            },
+            Total = 8.00m,
+            ElapsedTime = "3 mins",
+            SpecialInstructions = ""
+        },
+        new Order
+        {
+            Id = 3,
+            OrderNumber = 104,
+            Type = "take-out",
+            Table = "",
+            Status = "ready",
+            Items = new List<OrderItem>
+            {
+                new OrderItem { Quantity = 3, Name = "Americano", Price = 3.00m, Customization = "", SpecialInstructions = "For takeout" },
+                new OrderItem { Quantity = 2, Name = "Blueberry Muffin", Price = 5.50m, Customization = "", SpecialInstructions = "" }
+            },
+            Total = 20.00m,
+            ElapsedTime = "12 mins",
+            SpecialInstructions = "Customer name: John"
+        },
+        new Order
+        {
+            Id = 4,
+            OrderNumber = 105,
+            Type = "dine-in",
+            Table = "7",
+            Status = "paid",
+            Items = new List<OrderItem>
+            {
+                new OrderItem { Quantity = 1, Name = "Iced Mocha", Price = 6.50m, Customization = "Extra whipped cream", SpecialInstructions = "" }
+            },
+            Total = 6.50m,
+            ElapsedTime = "25 mins",
+            SpecialInstructions = ""
+        }
+    };
+
+    private List<Order> OrdersFiltered => FilterAndSortOrders();
+
+    private Order SelectedOrder => AllOrders.FirstOrDefault(o => o.Id == selectedOrderId);
+
+    private List<Order> FilterAndSortOrders()
+    {
+        var filtered = AllOrders.AsEnumerable();
+
+        if (selectedTab == "dine-in")
+            filtered = filtered.Where(o => o.Type == "dine-in");
+        else if (selectedTab == "take-out")
+            filtered = filtered.Where(o => o.Type == "take-out");
+        else if (selectedTab == "completed")
+            filtered = filtered.Where(o => o.Status == "paid");
+
+        if (selectedFilter != "all")
+            filtered = filtered.Where(o => o.Status == selectedFilter);
+
+        if (!string.IsNullOrWhiteSpace(searchQuery))
+        {
+            var query = searchQuery.ToLower();
+            filtered = filtered.Where(o =>
+                o.OrderNumber.ToString().Contains(query) ||
+                (o.Table != null && o.Table.ToLower().Contains(query)) ||
+                o.Items.Any(i => i.Name.ToLower().Contains(query))
+            );
+        }
+
+        return filtered.ToList();
+    }
+
+    private void SetFilter(string filter) => selectedFilter = filter;
+
+    private void SelectTab(string tab)
+    {
+        selectedTab = tab;
+        selectedFilter = "all";
+    }
+
+    private void FilterOrders(ChangeEventArgs e) => StateHasChanged();
+
+    private void SelectOrder(int orderId) => selectedOrderId = orderId;
+
+    private void ViewOrderDetails(int orderId) => selectedOrderId = orderId;
+
+    private void CloseOrderDetails() => selectedOrderId = null;
+
+    private void UpdateOrderStatus(int orderId, string newStatus)
+    {
+        var order = AllOrders.FirstOrDefault(o => o.Id == orderId);
+        if (order != null)
+        {
+            order.Status = newStatus;
+            StateHasChanged();
+        }
+    }
+
+    private void PrintReceipt()
+    {
+        if (SelectedOrder != null)
+            Console.WriteLine($"Printing receipt for Order #{SelectedOrder.OrderNumber}");
+    }
+}

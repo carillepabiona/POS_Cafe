@@ -1,0 +1,409 @@
+﻿@page "/activity-logs"
+@using System.Collections.Generic
+@using System.Linq
+
+<link rel="stylesheet" href="css/activitylog.css" />
+
+
+<div class="activity-logs-container">
+
+    <!-- Header Section -->
+    <div class="logs-header">
+        <div class="header-content">
+            <h1 class="page-title">Activity Logs</h1>
+            <p class="page-subtitle">Monitor all system activities and audit trail</p>
+        </div>
+
+        <div class="header-actions">
+            <button class="btn-clear-filters">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                    <path d="M21 3v5h-5"></path>
+                    <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                    <path d="M3 21v-5h5"></path>
+                </svg>
+                Reset
+            </button>
+
+            <button class="btn-export-logs">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Export
+            </button>
+        </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="filters-section">
+
+        <div class="filter-group">
+            <label class="filter-label">Date Range</label>
+
+            <input type="date"
+                   class="filter-input"
+                   value="@DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd")">
+
+            <span class="filter-separator">to</span>
+
+            <input type="date"
+                   class="filter-input"
+                   value="@DateTime.Now.ToString("yyyy-MM-dd")">
+        </div>
+
+        <div class="filter-group">
+            <label class="filter-label">Action Type</label>
+
+            <select class="filter-select">
+                <option>All Actions</option>
+                <option>User Login</option>
+                <option>Order Modified</option>
+                <option>Payment Completed</option>
+                <option>Inventory Adjusted</option>
+                <option>Order Voided</option>
+                <option>Menu Updated</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label class="filter-label">User</label>
+
+            <input type="text"
+                   class="filter-input"
+                   placeholder="Search by username..." />
+        </div>
+
+        <div class="filter-group">
+            <label class="filter-label">Device</label>
+
+            <select class="filter-select">
+                <option>All Devices</option>
+                <option>Web</option>
+                <option>Mobile</option>
+                <option>Desktop</option>
+                <option>Tablet</option>
+            </select>
+        </div>
+
+        <button class="btn-apply-filters">
+            Apply Filters
+        </button>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-icon"
+                 style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path>
+                </svg>
+            </div>
+
+            <div class="stat-content">
+                <div class="stat-label">Total Activities</div>
+                <div class="stat-value">@ActivityLogList.Count</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon"
+                 style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M9 11H3v2h6v-2zm0-7H3v2h6V4zm6 0v2h6V4h-6zm0 7v2h6v-2h-6zm0 7v2h6v-2h-6zM3 20h6v-2H3v2z"></path>
+                </svg>
+            </div>
+
+            <div class="stat-content">
+                <div class="stat-label">Active Users (Today)</div>
+                <div class="stat-value">24</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon"
+                 style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                    <path d="M16 3v18M3 9h18M3 15h18"></path>
+                </svg>
+            </div>
+
+            <div class="stat-content">
+                <div class="stat-label">Critical Events</div>
+                <div class="stat-value">
+                    @ActivityLogList.Count(x => x.Severity == "critical")
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon"
+                 style="background: rgba(239, 68, 68, 0.1); color: #ef4444;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+            </div>
+
+            <div class="stat-content">
+                <div class="stat-label">Alerts</div>
+                <div class="stat-value">
+                    @ActivityLogList.Count(x => x.Severity == "warning")
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Timeline -->
+    <div class="activity-section">
+
+        <div class="activity-header">
+            <h2>Activity Timeline</h2>
+
+            <span class="activity-count">
+                @ActivityLogList.Count total activities
+            </span>
+        </div>
+
+        <div class="activity-timeline">
+
+            @foreach (var log in ActivityLogList)
+            {
+                <div class="activity-item @GetSeverityClass(log.Severity)">
+
+                    <div class="activity-marker"></div>
+
+                    <div class="activity-content">
+
+                        <div class="activity-top">
+
+                            <div class="activity-main">
+                                <h3 class="activity-title">
+                                    @log.Action
+                                </h3>
+
+                                <span class="activity-type @GetActionTypeClass(log.Action)">
+                                    @log.Action
+                                </span>
+                            </div>
+
+                            <div class="activity-time">
+                                <span class="time-value">
+                                    @log.Timestamp.ToString("HH:mm:ss")
+                                </span>
+
+                                <span class="time-date">
+                                    @log.Timestamp.ToString("MMM dd, yyyy")
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="activity-details">
+
+                            <div class="detail-item">
+                                <span class="detail-icon">👤</span>
+
+                                <div class="detail-content">
+                                    <span class="detail-label">User</span>
+                                    <span class="detail-value">@log.User</span>
+                                </div>
+                            </div>
+
+                            <div class="detail-item">
+                                <span class="detail-icon">🔗</span>
+
+                                <div class="detail-content">
+                                    <span class="detail-label">Affected Record</span>
+                                    <span class="detail-value">@log.AffectedRecord</span>
+                                </div>
+                            </div>
+
+                            <div class="detail-item">
+                                <span class="detail-icon">📱</span>
+
+                                <div class="detail-content">
+                                    <span class="detail-label">Device</span>
+                                    <span class="detail-value">@log.Device</span>
+                                </div>
+                            </div>
+
+                            <div class="detail-item">
+                                <span class="detail-icon">🌐</span>
+
+                                <div class="detail-content">
+                                    <span class="detail-label">IP Address</span>
+                                    <span class="detail-value">@log.IpAddress</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(log.Details))
+                        {
+                            <div class="activity-description">
+                                <p>@log.Details</p>
+                            </div>
+                        }
+
+                        <div class="activity-footer">
+
+                            <button class="btn-view-details">
+                                View Details
+                            </button>
+
+                            @if (log.Severity == "critical")
+                            {
+                                <button class="btn-investigate">
+                                    Investigate
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-section">
+
+        <div class="pagination-info">
+            Showing
+            <span class="info-highlight">1</span>
+            to
+            <span class="info-highlight">@ActivityLogList.Count</span>
+            of
+            <span class="info-highlight">@ActivityLogList.Count</span>
+            activities
+        </div>
+
+        <div class="pagination-controls">
+            <button class="btn-page" disabled>
+                ← Previous
+            </button>
+
+            <button class="btn-page active">
+                1
+            </button>
+
+            <button class="btn-page">
+                Next →
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+
+    private List<ActivityLog> ActivityLogList = new()
+    {
+        new ActivityLog
+        {
+            Id = 1,
+            Timestamp = DateTime.Now,
+            User = "john.doe@example.com",
+            Action = "User Login",
+            AffectedRecord = "User Session #2847",
+            Device = "Desktop - Chrome",
+            IpAddress = "192.168.1.105",
+            Severity = "normal",
+            Details = "User successfully logged in from desktop browser"
+        },
+
+        new ActivityLog
+        {
+            Id = 2,
+            Timestamp = DateTime.Now.AddMinutes(-5),
+            User = "sarah.smith@example.com",
+            Action = "Order Modified",
+            AffectedRecord = "Order #ORD-2024-001247",
+            Device = "Mobile - Safari",
+            IpAddress = "192.168.1.108",
+            Severity = "normal",
+            Details = "Order quantity updated from 2 to 3 for item 'Iced Caramel Latte'"
+        },
+
+        new ActivityLog
+        {
+            Id = 3,
+            Timestamp = DateTime.Now.AddMinutes(-12),
+            User = "admin@example.com",
+            Action = "Inventory Adjusted",
+            AffectedRecord = "Milk Stock - Main Warehouse",
+            Device = "Tablet - Android",
+            IpAddress = "192.168.1.112",
+            Severity = "warning",
+            Details = "Inventory adjusted from 50L to 42L. Reason: Spoilage detected"
+        },
+
+        new ActivityLog
+        {
+            Id = 4,
+            Timestamp = DateTime.Now.AddMinutes(-23),
+            User = "payment.processor@system.local",
+            Action = "Payment Completed",
+            AffectedRecord = "Order #ORD-2024-001246",
+            Device = "System - Payment Gateway",
+            IpAddress = "10.0.0.5",
+            Severity = "normal",
+            Details = "Payment of ₱1,250.00 successfully processed via Credit Card (Visa)"
+        },
+
+        new ActivityLog
+        {
+            Id = 5,
+            Timestamp = DateTime.Now.AddMinutes(-35),
+            User = "manager@example.com",
+            Action = "Order Voided",
+            AffectedRecord = "Order #ORD-2024-001245",
+            Device = "Desktop - Firefox",
+            IpAddress = "192.168.1.110",
+            Severity = "critical",
+            Details = "Order voided due to payment failure. Customer contacted for resolution."
+        }
+    };
+
+    private string GetSeverityClass(string severity) => severity switch
+    {
+        "critical" => "severity-critical",
+        "warning" => "severity-warning",
+        _ => "severity-normal"
+    };
+
+    private string GetActionTypeClass(string action) => action switch
+    {
+        "User Login" => "type-login",
+        "Order Modified" => "type-order",
+        "Payment Completed" => "type-payment",
+        "Inventory Adjusted" => "type-inventory",
+        "Order Voided" => "type-void",
+        "Menu Updated" => "type-menu",
+        _ => "type-default"
+    };
+
+    public class ActivityLog
+    {
+        public int Id { get; set; }
+
+        public DateTime Timestamp { get; set; }
+
+        public string User { get; set; } = string.Empty;
+
+        public string Action { get; set; } = string.Empty;
+
+        public string AffectedRecord { get; set; } = string.Empty;
+
+        public string Device { get; set; } = string.Empty;
+
+        public string IpAddress { get; set; } = string.Empty;
+
+        public string Severity { get; set; } = string.Empty;
+
+        public string Details { get; set; } = string.Empty;
+    }
+}

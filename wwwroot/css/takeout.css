@@ -1,0 +1,673 @@
+﻿/* ==================== TAKE-OUT QUEUE STYLES ==================== */
+
+/* ==================== HEADER SECTION ==================== */
+.takeout-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-xl) var(--spacing-2xl);
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--secondary-dark) 100%);
+    border-bottom: 3px solid var(--primary-orange);
+    margin-bottom: var(--spacing-2xl);
+    gap: var(--spacing-xl);
+}
+
+.header-content h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 var(--spacing-sm) 0;
+}
+
+.header-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.header-stats {
+    display: flex;
+    gap: var(--spacing-2xl);
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+    margin-bottom: var(--spacing-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-value {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--primary-orange);
+    font-family: 'Courier New', monospace;
+}
+
+/* ==================== KANBAN BOARD ==================== */
+.kanban-board {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: var(--spacing-xl);
+    padding: 0 var(--spacing-2xl) var(--spacing-2xl) var(--spacing-2xl);
+    min-height: calc(100vh - 200px);
+}
+
+.kanban-column {
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, var(--secondary-dark) 0%, var(--tertiary-dark) 100%);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.column-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-lg);
+    background: var(--tertiary-dark);
+    border-bottom: 2px solid var(--border-color);
+}
+
+    .column-header h2 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+.column-badge {
+    background: var(--primary-orange);
+    color: var(--primary-dark);
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-md);
+    min-width: 30px;
+    text-align: center;
+}
+
+    .column-badge.ready {
+        background: var(--success-color);
+    }
+
+    .column-badge.claimed {
+        background: #8b5cf6;
+    }
+
+.kanban-cards {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    padding: var(--spacing-lg);
+    overflow-y: auto;
+    scroll-behavior: smooth;
+}
+
+    /* Custom Scrollbar */
+    .kanban-cards::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .kanban-cards::-webkit-scrollbar-track {
+        background: var(--tertiary-dark);
+        border-radius: var(--radius-lg);
+    }
+
+    .kanban-cards::-webkit-scrollbar-thumb {
+        background: var(--primary-orange);
+        border-radius: var(--radius-lg);
+    }
+
+        .kanban-cards::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-orange-dark);
+        }
+
+/* ==================== QUEUE CARD STYLES ==================== */
+.queue-card {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--secondary-dark) 100%);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+    .queue-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(255, 140, 0, 0.2);
+        border-color: var(--primary-orange);
+    }
+
+    /* Preparing Status */
+    .queue-card.preparing {
+        border-left: 4px solid #3b82f6;
+    }
+
+        .queue-card.preparing:hover {
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.2);
+        }
+
+    /* Ready Status */
+    .queue-card.ready {
+        border-left: 4px solid var(--success-color);
+    }
+
+        .queue-card.ready:hover {
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.2);
+        }
+
+    /* Claimed Status */
+    .queue-card.claimed {
+        border-left: 4px solid #8b5cf6;
+        opacity: 0.85;
+    }
+
+        .queue-card.claimed:hover {
+            opacity: 1;
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.2);
+        }
+
+    /* Warning State - Yellow */
+    .queue-card.warning {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(217, 119, 6, 0.1) 100%);
+        border-color: #f59e0b;
+        animation: pulse-warning 2s ease-in-out infinite;
+    }
+
+    /* Abandoned State - Red */
+    .queue-card.abandoned {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(185, 28, 28, 0.1) 100%);
+        border-color: #ef4444;
+        animation: pulse-abandoned 1.5s ease-in-out infinite;
+    }
+
+@keyframes pulse-warning {
+    0%, 100% {
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+    }
+
+    50% {
+        box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);
+    }
+}
+
+@keyframes pulse-abandoned {
+    0%, 100% {
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+    }
+
+    50% {
+        box-shadow: 0 4px 20px rgba(239, 68, 68, 0.4);
+    }
+}
+
+/* Card Header */
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-md);
+    padding-bottom: var(--spacing-md);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.order-number {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--primary-orange);
+    font-family: 'Courier New', monospace;
+}
+
+.status-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+    .status-label.ready {
+        background: rgba(16, 185, 129, 0.2);
+        color: var(--success-color);
+    }
+
+    .status-label.warning {
+        background: rgba(245, 158, 11, 0.2);
+        color: #f59e0b;
+    }
+
+    .status-label.abandoned {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+    }
+
+    .status-label.claimed {
+        background: rgba(139, 92, 246, 0.2);
+        color: #8b5cf6;
+    }
+
+/* Customer Info */
+.card-customer {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+    .card-customer svg {
+        width: 20px;
+        height: 20px;
+        color: var(--primary-orange);
+        flex-shrink: 0;
+    }
+
+/* Items List */
+.card-items {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+    max-height: 120px;
+    overflow-y: auto;
+}
+
+    .card-items .item {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        margin: var(--spacing-xs) 0;
+        padding-left: var(--spacing-sm);
+        border-left: 2px solid var(--primary-orange);
+    }
+
+        .card-items .item.more {
+            color: var(--text-tertiary);
+            font-style: italic;
+            border-left-color: var(--text-tertiary);
+        }
+
+/* Time Info */
+.card-time {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    margin-bottom: var(--spacing-md);
+    font-size: 0.9rem;
+}
+
+.wait-time {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.abandoned-label {
+    color: #ef4444;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+/* Card Actions */
+.card-actions {
+    display: flex;
+    gap: var(--spacing-sm);
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    flex: 1;
+    min-width: 100px;
+    padding: var(--spacing-md) var(--spacing-sm);
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-xs);
+    transition: var(--transition-fast);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+    .action-btn svg {
+        width: 16px;
+        height: 16px;
+    }
+
+.btn-mark-ready {
+    background: #3b82f6;
+    color: white;
+}
+
+    .btn-mark-ready:hover {
+        background: #2563eb;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-mark-ready:active {
+        transform: scale(0.98);
+    }
+
+.btn-claimed {
+    background: var(--success-color);
+    color: white;
+}
+
+    .btn-claimed:hover {
+        background: #059669;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-claimed:active {
+        transform: scale(0.98);
+    }
+
+.btn-release {
+    background: var(--error-color);
+    color: white;
+}
+
+    .btn-release:hover {
+        background: #dc2626;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-release:active {
+        transform: scale(0.98);
+    }
+
+.btn-mark-paid {
+    background: var(--primary-orange);
+    color: white;
+}
+
+    .btn-mark-paid:hover {
+        background: var(--primary-orange-dark);
+        box-shadow: 0 4px 12px rgba(255, 140, 0, 0.3);
+    }
+
+    .btn-mark-paid:active {
+        transform: scale(0.98);
+    }
+
+/* ==================== EMPTY STATE ==================== */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 200px;
+    color: var(--text-tertiary);
+}
+
+    .empty-state svg {
+        width: 48px;
+        height: 48px;
+        margin-bottom: var(--spacing-md);
+        opacity: 0.5;
+    }
+
+    .empty-state p {
+        font-size: 0.95rem;
+        margin: 0;
+    }
+
+/* ==================== RESPONSIVE DESIGN ==================== */
+
+/* Tablet - 768px */
+@media (max-width: 1023px) {
+    .kanban-board {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-lg);
+        min-height: auto;
+    }
+
+    .takeout-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: var(--spacing-lg) var(--spacing-xl);
+    }
+
+    .header-stats {
+        width: 100%;
+        gap: var(--spacing-lg);
+    }
+
+    .kanban-column {
+        max-height: 500px;
+    }
+
+    .kanban-cards {
+        max-height: 450px;
+    }
+
+    .card-actions {
+        flex-direction: row;
+    }
+
+    .action-btn {
+        font-size: 0.8rem;
+        padding: var(--spacing-md) var(--spacing-sm);
+    }
+}
+
+/* Mobile - 480px */
+@media (max-width: 767px) {
+    .takeout-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: var(--spacing-lg) var(--spacing-lg);
+        margin-bottom: var(--spacing-lg);
+    }
+
+    .header-content h1 {
+        font-size: 1.5rem;
+    }
+
+    .header-subtitle {
+        font-size: 0.85rem;
+    }
+
+    .header-stats {
+        width: 100%;
+        gap: var(--spacing-lg);
+    }
+
+    .stat-value {
+        font-size: 1.8rem;
+    }
+
+    .kanban-board {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-lg);
+        padding: 0 var(--spacing-lg) var(--spacing-lg) var(--spacing-lg);
+    }
+
+    .kanban-column {
+        max-height: 600px;
+    }
+
+    .kanban-cards {
+        max-height: 550px;
+        padding: var(--spacing-md);
+        gap: var(--spacing-md);
+    }
+
+    .column-header {
+        padding: var(--spacing-md);
+    }
+
+        .column-header h2 {
+            font-size: 1.1rem;
+        }
+
+    .queue-card {
+        padding: var(--spacing-md);
+    }
+
+    .order-number {
+        font-size: 1.2rem;
+    }
+
+    .card-header {
+        margin-bottom: var(--spacing-sm);
+        padding-bottom: var(--spacing-sm);
+    }
+
+    .card-customer {
+        font-size: 0.95rem;
+    }
+
+    .card-items {
+        padding: var(--spacing-sm);
+        margin-bottom: var(--spacing-sm);
+    }
+
+        .card-items .item {
+            font-size: 0.9rem;
+        }
+
+    .card-actions {
+        flex-direction: column;
+        gap: var(--spacing-xs);
+    }
+
+    .action-btn {
+        width: 100%;
+        min-width: auto;
+        padding: var(--spacing-md);
+        font-size: 0.85rem;
+    }
+
+    .empty-state {
+        height: 150px;
+    }
+
+        .empty-state svg {
+            width: 40px;
+            height: 40px;
+        }
+}
+
+/* Small Mobile - 380px */
+@media (max-width: 479px) {
+    .takeout-header {
+        padding: var(--spacing-md);
+        margin-bottom: var(--spacing-lg);
+    }
+
+    .header-content h1 {
+        font-size: 1.25rem;
+    }
+
+    .header-stats {
+        width: 100%;
+        gap: var(--spacing-md);
+    }
+
+    .stat-label {
+        font-size: 0.75rem;
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+    }
+
+    .kanban-board {
+        padding: 0 var(--spacing-md) var(--spacing-md) var(--spacing-md);
+    }
+
+    .column-header h2 {
+        font-size: 1rem;
+    }
+
+    .column-badge {
+        font-size: 0.8rem;
+        min-width: 28px;
+    }
+
+    .queue-card {
+        padding: var(--spacing-sm);
+    }
+
+    .order-number {
+        font-size: 1rem;
+    }
+
+    .card-header {
+        margin-bottom: var(--spacing-xs);
+        padding-bottom: var(--spacing-xs);
+        gap: var(--spacing-xs);
+    }
+
+    .card-customer {
+        font-size: 0.9rem;
+        gap: var(--spacing-xs);
+    }
+
+    .card-items {
+        padding: var(--spacing-xs);
+        margin-bottom: var(--spacing-xs);
+    }
+
+        .card-items .item {
+            font-size: 0.85rem;
+            margin: 2px 0;
+        }
+
+    .card-time {
+        font-size: 0.85rem;
+    }
+
+    .action-btn {
+        padding: var(--spacing-sm) var(--spacing-xs);
+        font-size: 0.75rem;
+    }
+
+        .action-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+    .status-label {
+        font-size: 0.7rem;
+        padding: 3px 6px;
+    }
+}
+
+/* ==================== REDUCED MOTION ==================== */
+@media (prefers-reduced-motion: reduce) {
+    .queue-card,
+    .action-btn {
+        transition: none;
+    }
+
+        .queue-card.warning,
+        .queue-card.abandoned {
+            animation: none;
+        }
+
+        .queue-card:hover {
+            transform: none;
+        }
+}

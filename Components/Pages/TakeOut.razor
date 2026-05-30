@@ -1,0 +1,441 @@
+﻿@page "/takeout-queue"
+@using System
+@using System.Collections.Generic
+@using System.Linq
+
+<link rel="stylesheet" href="css/takeout.css" />
+
+<!-- Header Section -->
+<div class="takeout-header">
+    <div class="header-content">
+        <h1>Take-Out Queue</h1>
+        <p class="header-subtitle">Manage pickup workflow</p>
+    </div>
+    <div class="header-stats">
+        <div class="stat-item">
+            <span class="stat-label">Preparing</span>
+            <span class="stat-value">@PreparingCount</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Ready</span>
+            <span class="stat-value">@ReadyCount</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Claimed</span>
+            <span class="stat-value">@ClaimedCount</span>
+        </div>
+    </div>
+</div>
+
+<!-- Kanban Board -->
+<div class="kanban-board">
+    <!-- PREPARING COLUMN -->
+    <div class="kanban-column">
+        <div class="column-header">
+            <h2>Preparing</h2>
+            <span class="column-badge">@PreparingCount</span>
+        </div>
+
+        <div class="kanban-cards">
+            @foreach (var order in GetOrdersByStatus("preparing"))
+            {
+                <div class="queue-card preparing @(order.IsWarning ? "warning" : "") @(order.IsAbandonded ? "abandoned" : "")">
+                    <div class="card-header">
+                        <span class="order-number">@order.OrderNumber</span>
+                        @if (order.IsAbandonded)
+                        {
+                            <span class="status-label abandoned">ABANDONED</span>
+                        }
+                        else if (order.IsWarning)
+                        {
+                            <span class="status-label warning">⚠ DELAYED</span>
+                        }
+                    </div>
+
+                    <div class="card-customer">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <span>@order.CustomerName</span>
+                    </div>
+
+                    <div class="card-items">
+                        @foreach (var item in order.Items.Take(2))
+                        {
+                            <p class="item">@item.Quantity x @item.Name</p>
+                        }
+                        @if (order.Items.Count > 2)
+                        {
+                            <p class="item more">+@(order.Items.Count - 2) more</p>
+                        }
+                    </div>
+
+                    <div class="card-time">
+                        <span class="wait-time">Wait: @order.WaitTimeFormatted</span>
+                    </div>
+
+                    <div class="card-actions">
+                        <button class="action-btn btn-mark-ready" @onclick="() => MarkReady(order.OrderNumber)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Ready
+                        </button>
+                    </div>
+                </div>
+            }
+            @if (PreparingCount == 0)
+            {
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 6v6l4 2"></path>
+                    </svg>
+                    <p>No orders preparing</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- READY COLUMN -->
+    <div class="kanban-column">
+        <div class="column-header">
+            <h2>Ready for Pickup</h2>
+            <span class="column-badge ready">@ReadyCount</span>
+        </div>
+
+        <div class="kanban-cards">
+            @foreach (var order in GetOrdersByStatus("ready"))
+            {
+                <div class="queue-card ready @(order.IsWarning ? "warning" : "") @(order.IsAbandonded ? "abandoned" : "")">
+                    <div class="card-header">
+                        <span class="order-number">@order.OrderNumber</span>
+                        <span class="status-label ready">✓ READY</span>
+                    </div>
+
+                    <div class="card-customer">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <span>@order.CustomerName</span>
+                    </div>
+
+                    <div class="card-items">
+                        @foreach (var item in order.Items.Take(2))
+                        {
+                            <p class="item">@item.Quantity x @item.Name</p>
+                        }
+                        @if (order.Items.Count > 2)
+                        {
+                            <p class="item more">+@(order.Items.Count - 2) more</p>
+                        }
+                    </div>
+
+                    <div class="card-time">
+                        <span class="wait-time">Wait: @order.WaitTimeFormatted</span>
+                        @if (order.IsAbandonded)
+                        {
+                            <span class="abandoned-label">UNCLAIMED - @order.UncclaimedTime mins</span>
+                        }
+                    </div>
+
+                    <div class="card-actions">
+                        <button class="action-btn btn-claimed" @onclick="() => MarkClaimed(order.OrderNumber)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Claimed
+                        </button>
+                        <button class="action-btn btn-release" @onclick="() => ReleaseOrder(order.OrderNumber)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                            Release
+                        </button>
+                    </div>
+                </div>
+            }
+            @if (ReadyCount == 0)
+            {
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 6v6l4 2"></path>
+                    </svg>
+                    <p>No orders ready</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- CLAIMED COLUMN -->
+    <div class="kanban-column">
+        <div class="column-header">
+            <h2>Claimed</h2>
+            <span class="column-badge claimed">@ClaimedCount</span>
+        </div>
+
+        <div class="kanban-cards">
+            @foreach (var order in GetOrdersByStatus("claimed"))
+            {
+                <div class="queue-card claimed">
+                    <div class="card-header">
+                        <span class="order-number">@order.OrderNumber</span>
+                        <span class="status-label claimed">✓ COMPLETED</span>
+                    </div>
+
+                    <div class="card-customer">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <span>@order.CustomerName</span>
+                    </div>
+
+                    <div class="card-items">
+                        @foreach (var item in order.Items.Take(2))
+                        {
+                            <p class="item">@item.Quantity x @item.Name</p>
+                        }
+                        @if (order.Items.Count > 2)
+                        {
+                            <p class="item more">+@(order.Items.Count - 2) more</p>
+                        }
+                    </div>
+
+                    <div class="card-time">
+                        <span class="wait-time">Completed: @order.ClaimedTimeFormatted ago</span>
+                    </div>
+
+                    <div class="card-actions">
+                        <button class="action-btn btn-mark-paid" @onclick="() => MarkPaid(order.OrderNumber)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                                <line x1="1" y1="10" x2="23" y2="10"></line>
+                            </svg>
+                            Mark Paid
+                        </button>
+                    </div>
+                </div>
+            }
+            @if (ClaimedCount == 0)
+            {
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 6v6l4 2"></path>
+                    </svg>
+                    <p>No claimed orders</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private class OrderItem
+    {
+        public int Quantity { get; set; }
+        public string Name { get; set; }
+    }
+
+    private class TakeOutOrder
+    {
+        public string OrderNumber { get; set; }
+        public string CustomerName { get; set; }
+        public string Status { get; set; } // preparing, ready, claimed
+        public List<OrderItem> Items { get; set; }
+        public int WaitTime { get; set; } // in minutes
+        public int UncclaimedTime { get; set; } // in minutes after ready
+        public DateTime ClaimedTime { get; set; }
+        public bool IsWarning { get; set; }
+        public bool IsAbandonded { get; set; }
+
+        public string WaitTimeFormatted => $"{WaitTime}m";
+        public string ClaimedTimeFormatted => $"{(int)(DateTime.Now - ClaimedTime).TotalMinutes}m";
+    }
+
+    private List<TakeOutOrder> Orders = new()
+    {
+        new TakeOutOrder
+        {
+            OrderNumber = "T-101",
+            CustomerName = "Maria Santos",
+            Status = "preparing",
+            Items = new()
+            {
+                new OrderItem { Quantity = 2, Name = "Cappuccino" },
+                new OrderItem { Quantity = 1, Name = "Croissant" }
+            },
+            WaitTime = 8,
+            IsWarning = false,
+            IsAbandonded = false
+        },
+
+        new TakeOutOrder
+        {
+            OrderNumber = "T-102",
+            CustomerName = "John Cruz",
+            Status = "preparing",
+            Items = new()
+            {
+                new OrderItem { Quantity = 1, Name = "Latte" },
+                new OrderItem { Quantity = 2, Name = "Donuts" },
+                new OrderItem { Quantity = 1, Name = "Sandwich" }
+            },
+            WaitTime = 15,
+            IsWarning = true,
+            IsAbandonded = false
+        },
+
+        new TakeOutOrder
+        {
+            OrderNumber = "T-103",
+            CustomerName = "Sarah Johnson",
+            Status = "ready",
+            Items = new()
+            {
+                new OrderItem { Quantity = 3, Name = "Espresso" },
+                new OrderItem { Quantity = 2, Name = "Muffin" }
+            },
+            WaitTime = 12,
+            UncclaimedTime = 5,
+            IsWarning = false,
+            IsAbandonded = false
+        },
+
+        new TakeOutOrder
+        {
+            OrderNumber = "T-104",
+            CustomerName = "Michael Lee",
+            Status = "ready",
+            Items = new()
+            {
+                new OrderItem { Quantity = 1, Name = "Americano" },
+                new OrderItem { Quantity = 1, Name = "Pastry" }
+            },
+            WaitTime = 18,
+            UncclaimedTime = 12,
+            IsWarning = true,
+            IsAbandonded = true
+        },
+
+        new TakeOutOrder
+        {
+            OrderNumber = "T-105",
+            CustomerName = "Emily Davis",
+            Status = "claimed",
+            Items = new()
+            {
+                new OrderItem { Quantity = 2, Name = "Macchiato" },
+                new OrderItem { Quantity = 3, Name = "Cookie" }
+            },
+            WaitTime = 10,
+            ClaimedTime = DateTime.Now.AddMinutes(-8),
+            IsWarning = false,
+            IsAbandonded = false
+        },
+
+        new TakeOutOrder
+        {
+            OrderNumber = "T-106",
+            CustomerName = "Robert Wilson",
+            Status = "claimed",
+            Items = new()
+            {
+                new OrderItem { Quantity = 1, Name = "Flat White" }
+            },
+            WaitTime = 9,
+            ClaimedTime = DateTime.Now.AddMinutes(-3),
+            IsWarning = false,
+            IsAbandonded = false
+        }
+    };
+
+    private int PreparingCount => Orders.Count(o => o.Status == "preparing");
+    private int ReadyCount => Orders.Count(o => o.Status == "ready");
+    private int ClaimedCount => Orders.Count(o => o.Status == "claimed");
+
+    protected override void OnInitialized()
+    {
+        // Update warning status every 30 seconds
+        var timer = new System.Timers.Timer(30000);
+        timer.Elapsed += (s, e) =>
+        {
+            UpdateOrderWarnings();
+            StateHasChanged();
+        };
+        timer.AutoReset = true;
+        timer.Start();
+    }
+
+    private List<TakeOutOrder> GetOrdersByStatus(string status)
+    {
+        return Orders.Where(o => o.Status == status).ToList();
+    }
+
+    private void MarkReady(string orderNumber)
+    {
+        var order = Orders.FirstOrDefault(o => o.OrderNumber == orderNumber);
+        if (order != null)
+        {
+            order.Status = "ready";
+            order.UncclaimedTime = 0;
+            order.IsWarning = false;
+            StateHasChanged();
+        }
+    }
+
+    private void MarkClaimed(string orderNumber)
+    {
+        var order = Orders.FirstOrDefault(o => o.OrderNumber == orderNumber);
+        if (order != null)
+        {
+            order.Status = "claimed";
+            order.ClaimedTime = DateTime.Now;
+            order.IsAbandonded = false;
+            order.IsWarning = false;
+            StateHasChanged();
+        }
+    }
+
+    private void ReleaseOrder(string orderNumber)
+    {
+        var order = Orders.FirstOrDefault(o => o.OrderNumber == orderNumber);
+        if (order != null)
+        {
+            Orders.Remove(order);
+            StateHasChanged();
+        }
+    }
+
+    private void MarkPaid(string orderNumber)
+    {
+        var order = Orders.FirstOrDefault(o => o.OrderNumber == orderNumber);
+        if (order != null)
+        {
+            Orders.Remove(order);
+            StateHasChanged();
+        }
+    }
+
+    private void UpdateOrderWarnings()
+    {
+        foreach (var order in Orders)
+        {
+            if (order.Status == "ready")
+            {
+                order.UncclaimedTime = order.WaitTime + 5; // Simulate unclaimed time
+                order.IsWarning = order.UncclaimedTime > 10;
+                order.IsAbandonded = order.UncclaimedTime > 15;
+            }
+            else if (order.Status == "preparing" && order.WaitTime > 12)
+            {
+                order.IsWarning = true;
+            }
+        }
+    }
+}

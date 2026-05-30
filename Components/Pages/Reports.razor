@@ -1,0 +1,520 @@
+﻿@page "/reports"
+@using System.Collections.Generic
+@using System.Linq
+
+<link rel="stylesheet" href="css/reports.css" />
+
+
+<div class="reports-container">
+    <!-- Header Section -->
+    <div class="reports-header">
+        <div class="header-content">
+            <h1 class="page-title">Reports & Analytics</h1>
+            <p class="page-subtitle">Monitor your business performance and key metrics</p>
+        </div>
+        <div class="header-actions">
+            <select class="date-range-select">
+                <option>Last 7 Days</option>
+                <option>Last 30 Days</option>
+                <option>Last 90 Days</option>
+                <option>This Year</option>
+                <option>Custom Range</option>
+            </select>
+            <button class="btn-export-report">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Export Report
+            </button>
+        </div>
+    </div>
+
+    <!-- Key Metrics Cards -->
+    <div class="metrics-grid">
+        <div class="metric-card metric-total-sales">
+            <div class="metric-header">
+                <h3 class="metric-label">Total Sales</h3>
+                <div class="metric-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M12 1v22m11-15H1"></path>
+                    </svg>
+                </div>
+            </div>
+            <div class="metric-value">₱125,480</div>
+            <div class="metric-change positive">↑ 24% from last period</div>
+        </div>
+
+        <div class="metric-card metric-orders">
+            <div class="metric-header">
+                <h3 class="metric-label">Total Orders</h3>
+                <div class="metric-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                </div>
+            </div>
+            <div class="metric-value">1,247</div>
+            <div class="metric-change positive">↑ 18% from last period</div>
+        </div>
+
+        <div class="metric-card metric-avg-order">
+            <div class="metric-header">
+                <h3 class="metric-label">Avg Order Value</h3>
+                <div class="metric-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                        <path d="M21 3v5h-5"></path>
+                        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                        <path d="M3 21v-5h5"></path>
+                    </svg>
+                </div>
+            </div>
+            <div class="metric-value">₱100.67</div>
+            <div class="metric-change neutral">→ 2% from last period</div>
+        </div>
+
+        <div class="metric-card metric-peak-hour">
+            <div class="metric-header">
+                <h3 class="metric-label">Peak Hour</h3>
+                <div class="metric-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                </div>
+            </div>
+            <div class="metric-value">2:00 PM</div>
+            <div class="metric-change">285 orders at peak</div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-section">
+        <!-- Daily Sales Chart -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h2>Daily Sales</h2>
+                <span class="chart-period">Last 30 days</span>
+            </div>
+            <div class="chart-container">
+                <div class="chart-placeholder">
+                    <svg viewBox="0 0 400 250" class="line-chart">
+                        <defs>
+                            <linearGradient id="gradientSales" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#FF8C00;stop-opacity:0.3" />
+                                <stop offset="100%" style="stop-color:#FF8C00;stop-opacity:0" />
+                            </linearGradient>
+                        </defs>
+                        <polyline points="20,180 50,150 80,160 110,120 140,100 170,130 200,90 230,110 260,80 290,100 320,70 350,90 380,50"
+                                  stroke="#FF8C00" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                        <polygon points="20,180 50,150 80,160 110,120 140,100 170,130 200,90 230,110 260,80 290,100 320,70 350,90 380,50 380,250 20,250"
+                                 fill="url(#gradientSales)" />
+                        <line x1="0" y1="230" x2="400" y2="230" stroke="#3a3a3a" stroke-width="1" />
+                    </svg>
+                </div>
+            </div>
+            <div class="chart-legend">
+                <span class="legend-item">
+                    <span class="legend-color" style="background-color: #FF8C00;"></span>
+                    Revenue (₱)
+                </span>
+            </div>
+        </div>
+
+        <!-- Top Products Chart -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h2>Top Products</h2>
+                <span class="chart-period">By sales volume</span>
+            </div>
+            <div class="chart-container">
+                <div class="bar-chart">
+                    @foreach (var product in TopProducts)
+                    {
+                        <div class="bar-item">
+                            <div class="bar-label">@product.Name</div>
+                            <div class="bar-wrapper">
+                                <div class="bar" style="width: @(product.Percentage)%; background-color: @product.Color;">
+                                    <span class="bar-value">@product.Sales</span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Secondary Charts Section -->
+    <div class="charts-section">
+        <!-- Hourly Orders Chart -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h2>Hourly Orders (Peak Hours)</h2>
+                <span class="chart-period">Today</span>
+            </div>
+            <div class="chart-container">
+                <div class="hourly-chart">
+                    @foreach (var hour in HourlyOrders)
+                    {
+                        <div class="hour-column" title="@hour.Time: @hour.Orders orders">
+                            <div class="hour-bar" style="height: @(hour.Orders * 2)px;"></div>
+                            <div class="hour-label">@hour.Time</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Waste Tracking Chart -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h2>Waste Tracking</h2>
+                <span class="chart-period">Inventory loss</span>
+            </div>
+            <div class="chart-container">
+                <div class="waste-tracker">
+                    @foreach (var waste in WasteData)
+                    {
+                        <div class="waste-item">
+                            <div class="waste-header">
+                                <span class="waste-name">@waste.ItemName</span>
+                                <span class="waste-amount">@waste.Amount units</span>
+                            </div>
+                            <div class="waste-bar-wrapper">
+                                <div class="waste-bar" style="width: @(waste.Percentage)%; background-color: @waste.Color;">
+                                </div>
+                            </div>
+                            <div class="waste-footer">
+                                <span class="waste-cost">Loss: ₱@waste.Cost.ToString("0.00")</span>
+                                <span class="waste-date">@waste.Date</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Operational Reports Section -->
+    <div class="reports-section">
+        <div class="section-header">
+            <h2>Operational Reports</h2>
+            <div class="section-controls">
+                <button class="btn-report-action">Generate Full Report</button>
+                <button class="btn-report-action">Schedule Report</button>
+            </div>
+        </div>
+
+        <div class="reports-grid">
+            <!-- Average Preparation Time -->
+            <div class="report-card">
+                <div class="report-header">
+                    <h3>Avg Preparation Time</h3>
+                    <span class="report-icon">⏱️</span>
+                </div>
+                <div class="report-content">
+                    <div class="report-main-value">8.5 min</div>
+                    <div class="report-comparison">↑ 1.2 min slower than target</div>
+                    <div class="report-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Kitchen Performance:</span>
+                            <span class="detail-value warning">79%</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Target Time:</span>
+                            <span class="detail-value">7.3 min</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delayed Orders -->
+            <div class="report-card">
+                <div class="report-header">
+                    <h3>Delayed Orders</h3>
+                    <span class="report-icon">⚠️</span>
+                </div>
+                <div class="report-content">
+                    <div class="report-main-value">43</div>
+                    <div class="report-comparison">3.4% of total orders</div>
+                    <div class="report-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Peak Hour Delays:</span>
+                            <span class="detail-value error">28</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Off-Peak Delays:</span>
+                            <span class="detail-value success">15</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Delays -->
+            <div class="report-card">
+                <div class="report-header">
+                    <h3>Payment Delays</h3>
+                    <span class="report-icon">💳</span>
+                </div>
+                <div class="report-content">
+                    <div class="report-main-value">12</div>
+                    <div class="report-comparison">0.96% of total orders</div>
+                    <div class="report-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Pending Payments:</span>
+                            <span class="detail-value">₱4,520</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Overdue Invoices:</span>
+                            <span class="detail-value error">3</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Abandoned Orders -->
+            <div class="report-card">
+                <div class="report-header">
+                    <h3>Abandoned Orders</h3>
+                    <span class="report-icon">🛒</span>
+                </div>
+                <div class="report-content">
+                    <div class="report-main-value">18</div>
+                    <div class="report-comparison">1.44% of total orders</div>
+                    <div class="report-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Lost Revenue:</span>
+                            <span class="detail-value error">₱2,145</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Main Reason:</span>
+                            <span class="detail-value">Long wait time</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kitchen Performance -->
+            <div class="report-card">
+                <div class="report-header">
+                    <h3>Kitchen Performance</h3>
+                    <span class="report-icon">👨‍🍳</span>
+                </div>
+                <div class="report-content">
+                    <div class="performance-gauge">
+                        <div class="gauge-circle">
+                            <svg viewBox="0 0 100 100" class="gauge-svg">
+                                <circle cx="50" cy="50" r="45" fill="none" stroke="#3a3a3a" stroke-width="8"></circle>
+                                <circle cx="50" cy="50" r="45" fill="none" stroke="#10b981" stroke-width="8"
+                                        stroke-dasharray="282" stroke-dashoffset="70.5" stroke-linecap="round"></circle>
+                            </svg>
+                            <div class="gauge-text">82%</div>
+                        </div>
+                    </div>
+                    <div class="report-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Orders Completed On Time:</span>
+                            <span class="detail-value success">1,019</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Quality Issues:</span>
+                            <span class="detail-value">8</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Popular Items Report -->
+            <div class="report-card">
+                <div class="report-header">
+                    <h3>Popular Items</h3>
+                    <span class="report-icon">⭐</span>
+                </div>
+                <div class="report-content">
+                    <div class="popular-items-list">
+                        @foreach (var item in PopularItems)
+                        {
+                            <div class="popular-item">
+                                <div class="item-rank">@item.Rank</div>
+                                <div class="item-name">@item.Name</div>
+                                <div class="item-sales">@item.Sales sales</div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Analytics Table -->
+    <div class="detailed-analytics">
+        <div class="analytics-header">
+            <h2>Detailed Analytics</h2>
+            <div class="analytics-filters">
+                <input type="text" placeholder="Search..." class="analytics-search">
+                <select class="analytics-filter-select">
+                    <option>All Categories</option>
+                    <option>Coffee</option>
+                    <option>Food</option>
+                    <option>Beverages</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="analytics-table-wrapper">
+            <table class="analytics-table">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Total Sales</th>
+                        <th>Units Sold</th>
+                        <th>Revenue</th>
+                        <th>Profit Margin</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var product in DetailedProducts)
+                    {
+                        <tr>
+                            <td><strong>@product.Name</strong></td>
+                            <td>@product.Category</td>
+                            <td>@product.TotalSales</td>
+                            <td>@product.UnitsSold</td>
+                            <td class="revenue-cell">₱@product.Revenue.ToString("0.00")</td>
+                            <td>
+                                <span class="margin-badge" style="background-color: @GetMarginColor(product.ProfitMargin);">
+                                    @product.ProfitMargin%
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-indicator @GetStatusClass(product.Trend)">
+                                    @product.Trend
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<TopProduct> TopProducts = new()
+    {
+        new TopProduct { Name = "Iced Latte", Sales = 342, Color = "#FF8C00", Percentage = 100 },
+        new TopProduct { Name = "Americano", Sales = 287, Color = "#FFB84D", Percentage = 84 },
+        new TopProduct { Name = "Cappuccino", Sales = 215, Color = "#E67E00", Percentage = 63 },
+        new TopProduct { Name = "Matcha Latte", Sales = 178, Color = "#10b981", Percentage = 52 },
+        new TopProduct { Name = "Smoothies", Sales = 156, Color = "#3b82f6", Percentage = 46 },
+    };
+
+    private List<HourlyOrder> HourlyOrders = new()
+    {
+        new HourlyOrder { Time = "06:00", Orders = 8 },
+        new HourlyOrder { Time = "08:00", Orders = 25 },
+        new HourlyOrder { Time = "10:00", Orders = 45 },
+        new HourlyOrder { Time = "12:00", Orders = 62 },
+        new HourlyOrder { Time = "14:00", Orders = 85 },
+        new HourlyOrder { Time = "16:00", Orders = 72 },
+        new HourlyOrder { Time = "18:00", Orders = 48 },
+        new HourlyOrder { Time = "20:00", Orders = 32 },
+        new HourlyOrder { Time = "22:00", Orders = 12 },
+    };
+
+    private List<WasteItem> WasteData = new()
+    {
+        new WasteItem { ItemName = "Milk", Amount = 8, Percentage = 100, Cost = 240, Color = "#ef4444", Date = "Today" },
+        new WasteItem { ItemName = "Espresso Beans", Amount = 5, Percentage = 62, Cost = 150, Color = "#f59e0b", Date = "Today" },
+        new WasteItem { ItemName = "Pastries", Amount = 3, Percentage = 38, Cost = 90, Color = "#f59e0b", Date = "Today" },
+        new WasteItem { ItemName = "Fruit Puree", Amount = 2, Percentage = 25, Cost = 60, Color = "#3b82f6", Date = "Yesterday" },
+    };
+
+    private List<PopularItem> PopularItems = new()
+    {
+        new PopularItem { Rank = 1, Name = "Iced Caramel Latte", Sales = 342 },
+        new PopularItem { Rank = 2, Name = "Americano", Sales = 287 },
+        new PopularItem { Rank = 3, Name = "Cappuccino", Sales = 215 },
+        new PopularItem { Rank = 4, Name = "Matcha Latte", Sales = 178 },
+        new PopularItem { Rank = 5, Name = "Smoothies", Sales = 156 },
+    };
+
+    private List<DetailedProduct> DetailedProducts = new()
+    {
+        new DetailedProduct { Name = "Iced Caramel Latte", Category = "Coffee", TotalSales = 342, UnitsSold = 342, Revenue = 63270, ProfitMargin = 65, Trend = "📈 Up" },
+        new DetailedProduct { Name = "Americano", Category = "Coffee", TotalSales = 287, UnitsSold = 287, Revenue = 34440, ProfitMargin = 72, Trend = "📈 Up" },
+        new DetailedProduct { Name = "Cappuccino", Category = "Coffee", TotalSales = 215, UnitsSold = 215, Revenue = 33325, ProfitMargin = 68, Trend = "→ Stable" },
+        new DetailedProduct { Name = "Matcha Latte", Category = "Tea", TotalSales = 178, UnitsSold = 178, Revenue = 29370, ProfitMargin = 62, Trend = "📈 Up" },
+        new DetailedProduct { Name = "Strawberry Smoothie", Category = "Smoothies", TotalSales = 156, UnitsSold = 156, Revenue = 28080, ProfitMargin = 58, Trend = "📉 Down" },
+        new DetailedProduct { Name = "Mango Lassi", Category = "Smoothies", TotalSales = 142, UnitsSold = 142, Revenue = 21300, ProfitMargin = 60, Trend = "→ Stable" },
+    };
+
+    private string GetMarginColor(int margin)
+    {
+        return margin switch
+        {
+            >= 70 => "rgba(16, 185, 129, 0.15)",
+            >= 60 => "rgba(245, 158, 11, 0.15)",
+            _ => "rgba(239, 68, 68, 0.15)"
+        };
+    }
+
+    private string GetStatusClass(string trend)
+    {
+        return trend switch
+        {
+            "📈 Up" => "status-up",
+            "📉 Down" => "status-down",
+            _ => "status-stable"
+        };
+    }
+
+    public class TopProduct
+    {
+        public string Name { get; set; }
+        public int Sales { get; set; }
+        public string Color { get; set; }
+        public int Percentage { get; set; }
+    }
+
+    public class HourlyOrder
+    {
+        public string Time { get; set; }
+        public int Orders { get; set; }
+    }
+
+    public class WasteItem
+    {
+        public string ItemName { get; set; }
+        public int Amount { get; set; }
+        public int Percentage { get; set; }
+        public decimal Cost { get; set; }
+        public string Color { get; set; }
+        public string Date { get; set; }
+    }
+
+    public class PopularItem
+    {
+        public int Rank { get; set; }
+        public string Name { get; set; }
+        public int Sales { get; set; }
+    }
+
+    public class DetailedProduct
+    {
+        public string Name { get; set; }
+        public string Category { get; set; }
+        public int TotalSales { get; set; }
+        public int UnitsSold { get; set; }
+        public decimal Revenue { get; set; }
+        public int ProfitMargin { get; set; }
+        public string Trend { get; set; }
+    }
+}

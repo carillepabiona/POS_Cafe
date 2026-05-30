@@ -1,0 +1,345 @@
+﻿@page "/inventory"
+@using System.Collections.Generic
+
+<link rel="stylesheet" href="css/inventory.css" />
+
+<div class="inventory-container">
+    <!-- Header Section -->
+    <div class="inventory-header">
+        <h1 class="page-title">Inventory Management</h1>
+        <p class="page-subtitle">Track and manage your stock levels</p>
+    </div>
+
+    <!-- Summary Cards Section -->
+    <div class="cards-grid">
+        <div class="summary-card card-total">
+            <div class="card-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M12 2v20M2 12h20" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </div>
+            <div class="card-content">
+                <h3 class="card-label">Total Items</h3>
+                <p class="card-value">2,847</p>
+                <p class="card-change positive">↑ 12% from last week</p>
+            </div>
+        </div>
+
+        <div class="summary-card card-low-stock">
+            <div class="card-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M12 9v2m0 4v2M4.22 4.22a9 9 0 0 1 15.56 0M2.01 12a9.9 9.9 0 0 1 1.84-5.16" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </div>
+            <div class="card-content">
+                <h3 class="card-label">Low Stock</h3>
+                <p class="card-value">43</p>
+                <p class="card-change warning">⚠ Needs attention</p>
+            </div>
+        </div>
+
+        <div class="summary-card card-out-of-stock">
+            <div class="card-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M6 18L18 6M6 6l12 12" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </div>
+            <div class="card-content">
+                <h3 class="card-label">Out of Stock</h3>
+                <p class="card-value">12</p>
+                <p class="card-change critical">✕ Action required</p>
+            </div>
+        </div>
+
+        <div class="summary-card card-waste">
+            <div class="card-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M9 3l1 1M9 3l-1 1M15 3l1 1M15 3l-1 1M5 12l2 8h10l2-8" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </div>
+            <div class="card-content">
+                <h3 class="card-label">Waste Today</h3>
+                <p class="card-value">24 units</p>
+                <p class="card-change critical">↑ Above average</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & Filters Section -->
+    <div class="search-filters-section">
+        <div class="search-wrapper">
+            <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+            </svg>
+            <input type="text" class="search-input" placeholder="Search items by name, SKU, or category...">
+        </div>
+
+        <div class="filters-wrapper">
+            <select class="filter-select">
+                <option>All Status</option>
+                <option>Safe Stock</option>
+                <option>Low Stock</option>
+                <option>Out of Stock</option>
+            </select>
+
+            <select class="filter-select">
+                <option>All Categories</option>
+                <option>Electronics</option>
+                <option>Software</option>
+                <option>Hardware</option>
+            </select>
+
+            <button class="btn-filter-advanced">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M3 4a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2.586a1 1 0 0 1-.293.707l-6.414 6.414a1 1 0 0 0-.293.707V17l-4 4v-6.586a1 1 0 0 0-.293-.707L3.293 7.293A1 1 0 0 1 3 6.586V4z" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                More Filters
+            </button>
+
+            <button class="btn-export">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M8 17H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12" stroke-width="2" stroke-linecap="round" />
+                    <path d="M12 15v6M9 18h6" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                Export
+            </button>
+        </div>
+    </div>
+
+    <!-- Inventory Table Section -->
+    <div class="table-section">
+        <div class="table-wrapper">
+            <table class="inventory-table">
+                <thead>
+                    <tr>
+                        <th class="th-item-name">
+                            <div class="th-content">
+                                Item Name
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M7 15l5 5 5-5M7 9l5-5 5 5" stroke-width="2" />
+                                </svg>
+                            </div>
+                        </th>
+                        <th>
+                            <div class="th-content">
+                                Current Stock
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M7 15l5 5 5-5M7 9l5-5 5 5" stroke-width="2" />
+                                </svg>
+                            </div>
+                        </th>
+                        <th>Unit</th>
+                        <th>
+                            <div class="th-content">
+                                Min. Stock
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M7 15l5 5 5-5M7 9l5-5 5 5" stroke-width="2" />
+                                </svg>
+                            </div>
+                        </th>
+                        <th>Status</th>
+                        <th>Last Updated</th>
+                        <th class="th-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in InventoryItems)
+                    {
+                        <tr>
+                            <td class="td-item-name">
+                                <div class="item-info">
+                                    <div class="item-avatar">@item.Name[0]</div>
+                                    <div>
+                                        <p class="item-name">@item.Name</p>
+                                        <p class="item-sku">SKU: @item.SKU</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="td-stock">
+                                <span class="stock-number">@item.CurrentStock</span>
+                            </td>
+                            <td>@item.Unit</td>
+                            <td>@item.MinimumStock</td>
+                            <td>
+                                <span class="status-badge @GetStatusClass(item.Status)">
+                                    @item.Status
+                                </span>
+                            </td>
+                            <td class="td-date">@item.LastUpdated.ToString("MMM dd, yyyy")</td>
+                            <td class="td-actions">
+                                <button class="btn-action btn-edit" title="Edit">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke-width="2" stroke-linecap="round" />
+                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke-width="2" stroke-linecap="round" />
+                                    </svg>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke-width="2" stroke-linecap="round" />
+                                        <line x1="10" y1="11" x2="10" y2="17"></line>
+                                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                                    </svg>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-section">
+            <div class="pagination-info">
+                Showing <span class="info-highlight">1</span> to <span class="info-highlight">10</span> of <span class="info-highlight">87</span> items
+            </div>
+            <div class="pagination-controls">
+                <button class="btn-page" disabled>← Previous</button>
+                <button class="btn-page active">1</button>
+                <button class="btn-page">2</button>
+                <button class="btn-page">3</button>
+                <button class="btn-page">4</button>
+                <button class="btn-page">Next →</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<InventoryItem> InventoryItems = new()
+{
+    new InventoryItem
+    {
+        Name = "Espresso Beans",
+        SKU = "CB-001",
+        CurrentStock = 45,
+        Unit = "kg",
+        MinimumStock = 20,
+        Status = "Safe",
+        LastUpdated = DateTime.Now.AddDays(-1)
+    },
+
+    new InventoryItem
+    {
+        Name = "Fresh Milk",
+        SKU = "ML-002",
+        CurrentStock = 8,
+        Unit = "liters",
+        MinimumStock = 25,
+        Status = "Critical",
+        LastUpdated = DateTime.Now
+    },
+
+    new InventoryItem
+    {
+        Name = "Chocolate Syrup",
+        SKU = "SY-003",
+        CurrentStock = 0,
+        Unit = "bottles",
+        MinimumStock = 10,
+        Status = "Out of Stock",
+        LastUpdated = DateTime.Now.AddHours(-2)
+    },
+
+    new InventoryItem
+    {
+        Name = "Vanilla Syrup",
+        SKU = "SY-004",
+        CurrentStock = 18,
+        Unit = "bottles",
+        MinimumStock = 15,
+        Status = "Safe",
+        LastUpdated = DateTime.Now.AddDays(-2)
+    },
+
+    new InventoryItem
+    {
+        Name = "Caramel Sauce",
+        SKU = "CS-005",
+        CurrentStock = 5,
+        Unit = "bottles",
+        MinimumStock = 12,
+        Status = "Low",
+        LastUpdated = DateTime.Now.AddHours(-5)
+    },
+
+    new InventoryItem
+    {
+        Name = "Paper Cups 16oz",
+        SKU = "PC-006",
+        CurrentStock = 250,
+        Unit = "pcs",
+        MinimumStock = 100,
+        Status = "Safe",
+        LastUpdated = DateTime.Now.AddDays(-3)
+    },
+
+    new InventoryItem
+    {
+        Name = "Coffee Lids",
+        SKU = "CL-007",
+        CurrentStock = 20,
+        Unit = "packs",
+        MinimumStock = 30,
+        Status = "Critical",
+        LastUpdated = DateTime.Now
+    },
+
+    new InventoryItem
+    {
+        Name = "Whipped Cream",
+        SKU = "WC-008",
+        CurrentStock = 0,
+        Unit = "cans",
+        MinimumStock = 8,
+        Status = "Out of Stock",
+        LastUpdated = DateTime.Now.AddHours(-1)
+    },
+
+    new InventoryItem
+    {
+        Name = "Matcha Powder",
+        SKU = "MP-009",
+        CurrentStock = 12,
+        Unit = "kg",
+        MinimumStock = 10,
+        Status = "Safe",
+        LastUpdated = DateTime.Now.AddDays(-4)
+    },
+
+    new InventoryItem
+    {
+        Name = "Brown Sugar",
+        SKU = "BS-010",
+        CurrentStock = 7,
+        Unit = "kg",
+        MinimumStock = 15,
+        Status = "Low",
+        LastUpdated = DateTime.Now.AddHours(-3)
+    },
+};
+
+    private string GetStatusClass(string status)
+    {
+        return status switch
+        {
+            "Safe" => "status-safe",
+            "Low" => "status-low",
+            "Critical" => "status-critical",
+            "Out of Stock" => "status-out-of-stock",
+            _ => ""
+        };
+    }
+
+    public class InventoryItem
+    {
+        public string Name { get; set; }
+        public string SKU { get; set; }
+        public int CurrentStock { get; set; }
+        public string Unit { get; set; }
+        public int MinimumStock { get; set; }
+        public string Status { get; set; }
+        public DateTime LastUpdated { get; set; }
+    }
+}

@@ -1,0 +1,421 @@
+﻿@page "/payments"
+@using System
+@using System.Collections.Generic
+@using System.Linq
+
+<link rel="stylesheet" href="css/payments.css" />
+
+<div class="payments-container">
+    <!-- Header -->
+    <div class="payments-header">
+        <h1>Payments</h1>
+        <p class="header-subtitle">Fast cash handling & collection</p>
+    </div>
+
+    <!-- Waiting Payments Queue Section -->
+    <div class="waiting-payments-section">
+        <div class="section-header">
+            <h2>Waiting Payment Queue</h2>
+            <span class="queue-badge">@WaitingPayments.Count Active</span>
+        </div>
+
+        @if (WaitingPayments.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-icon">✓</div>
+                <p>All payments collected! Great job!</p>
+            </div>
+        }
+        else
+        {
+            <div class="payment-queue">
+                @foreach (var payment in WaitingPayments)
+                {
+                    <div class="payment-queue-item @(SelectedPayment?.Id == payment.Id ? "active" : "")"
+                         @onclick="() => SelectPayment(payment)">
+                        <div class="queue-item-header">
+                            <div class="item-info">
+                                <span class="queue-badge-small">@payment.Type</span>
+                                <span class="queue-number">@payment.Reference</span>
+                            </div>
+                            <div class="queue-time">@payment.WaitingTime ago</div>
+                        </div>
+                        <div class="queue-item-body">
+                            <p class="queue-amount">₱@payment.Amount.ToString("F2")</p>
+                            <p class="queue-status">Waiting for collection</p>
+                        </div>
+                        <button class="btn-collect" @onclick="() => SelectPayment(payment)" type="button">
+                            Collect Payment
+                        </button>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="payments-grid">
+        <!-- Payment Details Section -->
+        <div class="payment-details-section">
+            @if (SelectedPayment != null)
+            {
+                <div class="payment-details-card">
+                    <div class="details-header">
+                        <h3>Payment Details</h3>
+                        <button class="btn-close" @onclick="() => SelectedPayment = null">✕</button>
+                    </div>
+
+                    <!-- Payment Info -->
+                    <div class="payment-info">
+                        <div class="info-item">
+                            <span class="info-label">Reference</span>
+                            <span class="info-value">@SelectedPayment.Reference</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Type</span>
+                            <span class="info-value badge-@SelectedPayment.Type.ToLower()">@SelectedPayment.Type</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Requested</span>
+                            <span class="info-value">@SelectedPayment.WaitingTime ago</span>
+                        </div>
+                    </div>
+
+                    <!-- Items Breakdown -->
+                    <div class="items-breakdown">
+                        <h4>Items Ordered</h4>
+                        <div class="items-list">
+                            @foreach (var item in SelectedPayment.Items)
+                            {
+                                <div class="item-row">
+                                    <span class="item-name">@item.Quantity x @item.Name</span>
+                                    <span class="item-price">₱@item.Price.ToString("F2")</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Payment Summary (LARGE NUMBERS) -->
+                    <div class="payment-summary">
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span class="summary-value">₱@SelectedPayment.Subtotal.ToString("F2")</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Tax (12%)</span>
+                            <span class="summary-value">₱@SelectedPayment.Tax.ToString("F2")</span>
+                        </div>
+                        <div class="summary-divider"></div>
+                        <div class="summary-row total">
+                            <span>Total Amount Due</span>
+                            <span class="summary-value-large">₱@SelectedPayment.Total.ToString("F2")</span>
+                        </div>
+                    </div>
+
+                    <!-- Cash Received Section -->
+                    <div class="cash-received-section">
+                        <h4>Cash Handling</h4>
+                        <div class="cash-input-group">
+                            <label for="cash-received">Cash Received</label>
+                            <div class="cash-input-wrapper">
+                                <span class="currency-symbol">₱</span>
+                                <input type="number"
+                                       id="cash-received"
+                                       @bind="CashReceived"
+                                       @bind:event="oninput"
+                                       placeholder="0.00"
+                                       class="cash-input"
+                                       step="0.01" />
+                            </div>
+                        </div>
+
+                        <!-- Change Calculation -->
+                        @if (CashReceived > 0)
+                        {
+                            <div class="change-section">
+                                <div class="change-row">
+                                    <span>Change</span>
+                                    <span class="change-value @(CalculateChange() >= 0 ? "positive" : "negative")">
+                                        ₱@CalculateChange().ToString("F2")
+                                    </span>
+                                </div>
+                                @if (CalculateChange() < 0)
+                                {
+                                    <p class="insufficient-message">⚠ Insufficient amount</p>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Sticky Action Buttons -->
+                    <div class="sticky-actions">
+                        <button class="btn-action btn-mark-paid"
+                                @onclick="MarkAsPaid"
+                                disabled="@(CashReceived < SelectedPayment.Total)">
+                            <span class="btn-icon">✓</span>
+                            Mark Paid
+                        </button>
+                        <button class="btn-action btn-print" @onclick="PrintReceipt">
+                            <span class="btn-icon">🖨</span>
+                            Print Receipt
+                        </button>
+                        <button class="btn-action btn-reprint" @onclick="ReprintReceipt">
+                            <span class="btn-icon">↻</span>
+                            Reprint
+                        </button>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="no-selection">
+                    <div class="no-selection-icon">💳</div>
+                    <p>Select a payment from the queue to view details</p>
+                </div>
+            }
+        </div>
+
+        <!-- Receipt Preview Section -->
+        <div class="receipt-preview-section">
+            @if (SelectedPayment != null)
+            {
+                <div class="receipt-card">
+                    <div class="receipt-header">
+                        <h3>Receipt Preview</h3>
+                    </div>
+
+                    <div class="receipt-content">
+                        <!-- Receipt Header -->
+                        <div class="receipt-title">
+                            <p class="receipt-cafe">VERSO CAFE</p>
+                            <p class="receipt-subtitle">Cafe Management System</p>
+                        </div>
+
+                        <div class="receipt-divider"></div>
+
+                        <!-- Receipt Details -->
+                        <div class="receipt-details">
+                            <div class="receipt-row">
+                                <span>Order #:</span>
+                                <span>@SelectedPayment.Reference</span>
+                            </div>
+                            <div class="receipt-row">
+                                <span>Type:</span>
+                                <span>@SelectedPayment.Type</span>
+                            </div>
+                            <div class="receipt-row">
+                                <span>Date:</span>
+                                <span>@DateTime.Now.ToString("MM/dd/yyyy HH:mm")</span>
+                            </div>
+                        </div>
+
+                        <div class="receipt-divider"></div>
+
+                        <!-- Items -->
+                        <div class="receipt-items">
+                            <p class="receipt-section-title">Items</p>
+                            @foreach (var item in SelectedPayment.Items)
+                            {
+                                <div class="receipt-item-row">
+                                    <span>@item.Quantity x @item.Name</span>
+                                    <span>₱@item.Price.ToString("F2")</span>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="receipt-divider"></div>
+
+                        <!-- Totals -->
+                        <div class="receipt-totals">
+                            <div class="receipt-total-row">
+                                <span>Subtotal:</span>
+                                <span>₱@SelectedPayment.Subtotal.ToString("F2")</span>
+                            </div>
+                            <div class="receipt-total-row">
+                                <span>Tax (12%):</span>
+                                <span>₱@SelectedPayment.Tax.ToString("F2")</span>
+                            </div>
+                            <div class="receipt-total-row total">
+                                <span>Total:</span>
+                                <span>₱@SelectedPayment.Total.ToString("F2")</span>
+                            </div>
+                        </div>
+
+                        <div class="receipt-divider"></div>
+
+                        <!-- Payment Method -->
+                        @if (CashReceived > 0)
+                        {
+                            <div class="receipt-payment">
+                                <div class="receipt-payment-row">
+                                    <span>Cash Received:</span>
+                                    <span>₱@CashReceived.ToString("F2")</span>
+                                </div>
+                                <div class="receipt-payment-row">
+                                    <span>Change:</span>
+                                    <span>₱@CalculateChange().ToString("F2")</span>
+                                </div>
+                            </div>
+                            <div class="receipt-divider"></div>
+                        }
+
+                        <!-- Footer -->
+                        <div class="receipt-footer">
+                            <p>Thank you for your visit!</p>
+                            <p class="receipt-timestamp">@DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")</p>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="no-receipt">
+                    <div class="no-receipt-icon">📄</div>
+                    <p>Receipt preview will appear here</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private class PaymentItem
+    {
+        public string Name { get; set; }
+        public int Quantity { get; set; }
+        public decimal Price { get; set; }
+    }
+
+    private class Payment
+    {
+        public int Id { get; set; }
+        public string Reference { get; set; }
+        public string Type { get; set; } // "Dine-In" or "Take-Out"
+        public string WaitingTime { get; set; }
+        public decimal Amount { get; set; }
+        public decimal Subtotal { get; set; }
+        public decimal Tax { get; set; }
+        public decimal Total { get; set; }
+        public List<PaymentItem> Items { get; set; }
+    }
+
+    private List<Payment> WaitingPayments = new();
+    private Payment SelectedPayment;
+    private decimal CashReceived = 0;
+
+    protected override void OnInitialized()
+    {
+        // Initialize sample payment data
+        WaitingPayments = new()
+        {
+            new Payment
+            {
+                Id = 1,
+                Reference = "Table 5",
+                Type = "Dine-In",
+                WaitingTime = "2 mins",
+                Amount = 420,
+                Subtotal = 375,
+                Tax = 45,
+                Total = 420,
+                Items = new()
+                {
+                    new PaymentItem { Name = "Espresso", Quantity = 2, Price = 140 },
+                    new PaymentItem { Name = "Croissant", Quantity = 1, Price = 85 },
+                    new PaymentItem { Name = "Cappuccino", Quantity = 1, Price = 150 }
+                }
+            },
+            new Payment
+            {
+                Id = 2,
+                Reference = "Take-Out #T102",
+                Type = "Take-Out",
+                WaitingTime = "5 mins",
+                Amount = 650,
+                Subtotal = 580.36m,
+                Tax = 69.64m,
+                Total = 650,
+                Items = new()
+                {
+                    new PaymentItem { Name = "Latte", Quantity = 3, Price = 300 },
+                    new PaymentItem { Name = "Sandwich", Quantity = 2, Price = 280 }
+                }
+            },
+            new Payment
+            {
+                Id = 3,
+                Reference = "Table 8",
+                Type = "Dine-In",
+                WaitingTime = "8 mins",
+                Amount = 1250,
+                Subtotal = 1116.07m,
+                Tax = 133.93m,
+                Total = 1250,
+                Items = new()
+                {
+                    new PaymentItem { Name = "Americano", Quantity = 2, Price = 200 },
+                    new PaymentItem { Name = "Pasta Carbonara", Quantity = 2, Price = 800 },
+                    new PaymentItem { Name = "Dessert", Quantity = 1, Price = 150 }
+                }
+            },
+            new Payment
+            {
+                Id = 4,
+                Reference = "Take-Out #T105",
+                Type = "Take-Out",
+                WaitingTime = "12 mins",
+                Amount = 520,
+                Subtotal = 464.29m,
+                Tax = 55.71m,
+                Total = 520,
+                Items = new()
+                {
+                    new PaymentItem { Name = "Mocha", Quantity = 2, Price = 300 },
+                    new PaymentItem { Name = "Muffin", Quantity = 2, Price = 220 }
+                }
+            }
+        };
+    }
+
+    private void SelectPayment(Payment payment)
+    {
+        SelectedPayment = payment;
+        CashReceived = 0;
+    }
+
+    private decimal CalculateChange()
+    {
+        if (SelectedPayment == null) return 0;
+        return CashReceived - SelectedPayment.Total;
+    }
+
+    private void MarkAsPaid()
+    {
+        if (SelectedPayment != null && CashReceived >= SelectedPayment.Total)
+        {
+            // Remove from waiting list
+            WaitingPayments.Remove(SelectedPayment);
+            SelectedPayment = null;
+            CashReceived = 0;
+            StateHasChanged();
+        }
+    }
+
+    private void PrintReceipt()
+    {
+        if (SelectedPayment != null)
+        {
+            Console.WriteLine($"Printing receipt for {SelectedPayment.Reference}");
+            // Implement print functionality
+        }
+    }
+
+    private void ReprintReceipt()
+    {
+        if (SelectedPayment != null)
+        {
+            Console.WriteLine($"Reprinting receipt for {SelectedPayment.Reference}");
+            // Implement reprint functionality
+        }
+    }
+}

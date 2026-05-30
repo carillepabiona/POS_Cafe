@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="POS_Cafe.csproj">
+    <Deploy Solution="Debug|*" />
+  </Project>
+</Solution>

@@ -1,0 +1,279 @@
+﻿@page "/dashboard"
+@using System
+@using System.Collections.Generic
+@using System.Linq
+
+<link rel="stylesheet" href="css/dashboard.css" />
+
+<div class="dashboard-container">
+    <!-- Header with Greeting and Status -->
+    <div class="dashboard-header">
+        <div class="header-left">
+            <div class="header-greeting">
+                <h2>Welcome, @UserName 👋</h2>
+                <p class="header-time">@CurrentTime.ToString("dddd, MMMM dd, yyyy")</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="status-badge">
+                <span class="status-indicator"></span>
+                Online - Ready
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Cards Section -->
+    <!-- KPI Cards Section -->
+    <div class="kpi-section">
+
+        <!-- Active Tables Card -->
+        <div class="kpi-card" @onclick='() => SelectCard("tables")'>
+            <div class="kpi-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 9l12 0"></path>
+                    <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                    <path d="M5 21h14"></path>
+                </svg>
+            </div>
+            <p class="kpi-label">Active Tables</p>
+            <p class="kpi-value">@ActiveTables</p>
+            <p class="kpi-change">+2 from last hour</p>
+        </div>
+
+        <!-- Pending Orders Card -->
+        <div class="kpi-card" @onclick='() => SelectCard("orders")'>
+            <div class="kpi-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+            </div>
+            <p class="kpi-label">Pending Orders</p>
+            <p class="kpi-value">@PendingOrders</p>
+            <p class="kpi-change">Average wait: 8 min</p>
+        </div>
+
+        <!-- Waiting Payment Card -->
+        <div class="kpi-card" @onclick='() => SelectCard("payment")'>
+            <div class="kpi-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                    <line x1="1" y1="10" x2="23" y2="10"></line>
+                </svg>
+            </div>
+            <p class="kpi-label">Waiting Payment</p>
+            <p class="kpi-value">@WaitingPayment</p>
+            <p class="kpi-change">Avg: 12 min wait</p>
+        </div>
+
+        <!-- Take-Out Queue Card -->
+        <div class="kpi-card" @onclick='() => SelectCard("takeout")'>
+            <div class="kpi-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+            </div>
+            <p class="kpi-label">Take-Out Queue</p>
+            <p class="kpi-value">@TakeOutQueue</p>
+            <p class="kpi-change">Ready: @ReadyTakeOut</p>
+        </div>
+
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="dashboard-grid">
+        <!-- Live Order Activity -->
+        <div class="activity-section">
+            <div class="section-header">
+                <h3>Live Activity</h3>
+                <span class="badge-live">Live</span>
+            </div>
+            <div class="activity-feed">
+                @foreach (var activity in ActivityFeed)
+                {
+                    <div class="activity-item">
+                        <div class="activity-icon">✓</div>
+                        <div class="activity-content">
+                            <p class="activity-text">@activity.Message</p>
+                            <p class="activity-time">@activity.TimeAgo ago</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Notifications Panel -->
+        <div class="notifications-panel">
+            <div class="section-header">
+                <h3>Alerts</h3>
+            </div>
+            <div class="notifications-list">
+                @foreach (var notification in Notifications)
+                {
+                    <div class="notification-item @notification.Type">
+                        <div class="notification-icon">
+                            @if (notification.Type == "warning")
+                            {
+                                <span>⚠</span>
+                            }
+                            else if (notification.Type == "error")
+                            {
+                                <span>⛔</span>
+                            }
+                            else if (notification.Type == "info")
+                            {
+                                <span>ℹ</span>
+                            }
+                            else
+                            {
+                                <span>✓</span>
+                            }
+                        </div>
+                        <div class="notification-content">
+                            <p class="notification-title">@notification.Title</p>
+                            <p class="notification-message">@notification.Message</p>
+                            <p class="notification-time">@notification.TimeAgo ago</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Status Grid -->
+    <div class="table-status-section">
+        <div class="section-header">
+            <h3>Table Status Map</h3>
+        </div>
+        <div class="table-grid">
+            @foreach (var table in Tables)
+            {
+                <div class="table-card table-@table.Status" @onclick="() => ViewTableDetails(table.TableNumber)">
+                    <div class="table-number">@table.TableNumber</div>
+                    <div class="table-status">@table.Status</div>
+                    @if (!string.IsNullOrEmpty(table.Detail))
+                    {
+                        <div class="table-detail">@table.Detail</div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private string UserName = "Sarah";
+    private DateTime CurrentTime = DateTime.Now;
+    private int ActiveTables = 8;
+    private int PendingOrders = 5;
+    private int WaitingPayment = 3;
+    private int TakeOutQueue = 2;
+    private int ReadyTakeOut = 1;
+
+    private class ActivityItem
+    {
+        public string Message { get; set; }
+        public string TimeAgo { get; set; }
+    }
+
+    private class NotificationItem
+    {
+        public string Type { get; set; } // warning, error, info, success
+        public string Title { get; set; }
+        public string Message { get; set; }
+        public string TimeAgo { get; set; }
+    }
+
+    private class TableStatus
+    {
+        public int TableNumber { get; set; }
+        public string Status { get; set; } // available, occupied, waiting-payment, cleaning, delayed
+        public string Detail { get; set; }
+    }
+
+    private List<ActivityItem> ActivityFeed = new()
+    {
+        new ActivityItem { Message = "Table 4 requested payment", TimeAgo = "2 min" },
+        new ActivityItem { Message = "Order #T102 marked READY for pickup", TimeAgo = "5 min" },
+        new ActivityItem { Message = "New dine-in order received for Table 2", TimeAgo = "8 min" },
+        new ActivityItem { Message = "Table 2 session started", TimeAgo = "12 min" },
+        new ActivityItem { Message = "Order #T098 sent to kitchen", TimeAgo = "15 min" },
+        new ActivityItem { Message = "Payment completed for Table 6", TimeAgo = "18 min" }
+    };
+
+    private List<NotificationItem> Notifications = new()
+    {
+        new NotificationItem
+        {
+            Type = "warning",
+            Title = "Low Stock Warning",
+            Message = "Espresso beans inventory at 20%",
+            TimeAgo = "5 min"
+        },
+        new NotificationItem
+        {
+            Type = "error",
+            Title = "Delayed Order",
+            Message = "Order #T099 exceeds prep time by 10 min",
+            TimeAgo = "3 min"
+        },
+        new NotificationItem
+        {
+            Type = "info",
+            Title = "Device Sync",
+            Message = "Kitchen tablet synchronized successfully",
+            TimeAgo = "8 min"
+        },
+        new NotificationItem
+        {
+            Type = "success",
+            Title = "New Order",
+            Message = "Take-out order received and sent to kitchen",
+            TimeAgo = "10 min"
+        }
+    };
+
+    private List<TableStatus> Tables = new()
+    {
+        new TableStatus { TableNumber = 1, Status = "available" },
+        new TableStatus { TableNumber = 2, Status = "occupied", Detail = "4 guests" },
+        new TableStatus { TableNumber = 3, Status = "occupied", Detail = "2 guests" },
+        new TableStatus { TableNumber = 4, Status = "waiting-payment", Detail = "Bill pending" },
+        new TableStatus { TableNumber = 5, Status = "available" },
+        new TableStatus { TableNumber = 6, Status = "cleaning" },
+        new TableStatus { TableNumber = 7, Status = "occupied", Detail = "3 guests" },
+        new TableStatus { TableNumber = 8, Status = "delayed", Detail = "Order pending" },
+        new TableStatus { TableNumber = 9, Status = "available" },
+        new TableStatus { TableNumber = 10, Status = "occupied", Detail = "2 guests" },
+        new TableStatus { TableNumber = 11, Status = "available" },
+        new TableStatus { TableNumber = 12, Status = "waiting-payment", Detail = "Bill pending" }
+    };
+
+    protected override void OnInitialized()
+    {
+        // Update time every second
+        var timer = new System.Timers.Timer(1000);
+        timer.Elapsed += (s, e) =>
+        {
+            CurrentTime = DateTime.Now;
+            StateHasChanged();
+        };
+        timer.AutoReset = true;
+        timer.Start();
+    }
+
+    private void SelectCard(string cardType)
+    {
+        Console.WriteLine($"Card selected: {cardType}");
+        // Implement card click actions
+    }
+
+    private void ViewTableDetails(int tableNumber)
+    {
+        Console.WriteLine($"Table {tableNumber} details requested");
+        // Implement table click actions
+    }
+}

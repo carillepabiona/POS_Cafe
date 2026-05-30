@@ -1,0 +1,417 @@
+﻿@page "/account-management"
+@using System.Collections.Generic
+@using System.Linq
+
+<link rel="stylesheet" href="css/account.css" />
+
+<div class="account-management-container">
+
+    <!-- Header -->
+    <div class="management-header">
+        <div class="header-content">
+            <div>
+                <h1 class="page-title">Account Management</h1>
+                <p class="page-subtitle">
+                    Manage cashier, barista, and admin accounts
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-cards-grid">
+
+        <div class="summary-card card-total-staff">
+            <div class="card-icon">👥</div>
+            <div class="card-info">
+                <p class="card-label">Total Staff</p>
+                <p class="card-value">@Employees.Count</p>
+            </div>
+        </div>
+
+        <div class="summary-card card-active">
+            <div class="card-icon">✅</div>
+            <div class="card-info">
+                <p class="card-label">Active Accounts</p>
+                <p class="card-value">
+                    @Employees.Count(e => e.Status == "Active")
+                </p>
+            </div>
+        </div>
+
+        <div class="summary-card card-inactive">
+            <div class="card-icon">❌</div>
+            <div class="card-info">
+                <p class="card-label">Inactive Accounts</p>
+                <p class="card-value">
+                    @Employees.Count(e => e.Status == "Inactive")
+                </p>
+            </div>
+        </div>
+
+        <div class="summary-card card-online">
+            <div class="card-icon">🟢</div>
+            <div class="card-info">
+                <p class="card-label">Online</p>
+                <p class="card-value">
+                    @Employees.Count(e => e.IsOnline)
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Action Bar -->
+    <div class="action-bar">
+
+        <button class="btn-add-employee"
+                @onclick="OpenAddEmployeeModal">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Add Employee
+        </button>
+
+        <div class="search-bar">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+            </svg>
+            <input type="text"
+                   class="search-input"
+                   placeholder="Search employee..." />
+        </div>
+
+    </div>
+
+    <!-- Employee Table -->
+    <div class="table-section">
+
+        <table class="employee-table">
+
+            <thead>
+                <tr>
+                    <th>Profile</th>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Last Login</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var employee in Employees)
+                {
+                    <tr>
+
+                        <td>
+                            <div class="profile-avatar">@employee.Name[0]</div>
+                        </td>
+
+                        <td>
+                            <div class="name-info">
+                                <p class="emp-name">@employee.Name</p>
+                                <p class="emp-meta">@employee.EmployeeId</p>
+                            </div>
+                        </td>
+
+                        <td>@employee.Username</td>
+
+                        <td>
+                            <span class="role-badge @GetRoleClass(employee.Role)">
+                                @employee.Role
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="status-badge @GetStatusClass(employee.Status)">
+                                @employee.Status
+                            </span>
+                        </td>
+
+                        <td>
+                            @if (employee.LastLogin != null)
+                            {
+                                <span>@employee.LastLogin.Value.ToString("MMM dd, yyyy hh:mm tt")</span>
+                            }
+                            else
+                            {
+                                <span>Never</span>
+                            }
+                        </td>
+
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" title="View">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </button>
+                                <button class="btn-action btn-edit" title="Edit">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- ADD EMPLOYEE MODAL -->
+@if (ShowEmployeeModal)
+{
+    <div class="modal-backdrop" @onclick="CloseAddEmployeeModal">
+        <div class="employee-modal" @onclick:stopPropagation>
+
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <h2 class="modal-title">Add New Employee</h2>
+                    <p class="modal-subtitle">Create employee account and assign access</p>
+                </div>
+                <button class="btn-close-modal" @onclick="CloseAddEmployeeModal">✕</button>
+            </div>
+
+            <!-- Modal Body -->
+            <form class="employee-form" @onsubmit="SaveEmployee">
+
+                <!-- Employee Information -->
+                <div class="form-section">
+                    <h3 class="section-title">Employee Information</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-input" placeholder="Juan Dela Cruz" @bind="NewEmployee.Name" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Employee ID</label>
+                            <input type="text" class="form-input" placeholder="EMP009" @bind="NewEmployee.EmployeeId" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-input" placeholder="juan@example.com" @bind="NewEmployee.Email" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Username</label>
+                            <input type="text" class="form-input" placeholder="juan.delacruz" @bind="NewEmployee.Username" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Security -->
+                <div class="form-section">
+                    <h3 class="section-title">Account Security</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <div class="password-wrapper">
+                                <input type="@(ShowPassword ? "text" : "password")" class="form-input" placeholder="••••••••" @bind="EmployeePassword" />
+                                <button type="button" class="toggle-password-btn" @onclick="TogglePassword">@(ShowPassword ? "👁" : "👁‍🗨")</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="@(ShowPassword ? "text" : "password")" class="form-input" placeholder="••••••••" @bind="ConfirmPassword" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Access Control -->
+                <div class="form-section">
+                    <h3 class="section-title">Access Control</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Role</label>
+                            <select class="form-input" @bind="NewEmployee.Role">
+                                <option value="">Select Role</option>
+                                <option>Admin</option>
+                                <option>Cashier</option>
+                                <option>Barista</option>
+                                <option>Kitchen Staff</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Status</label>
+                            <select class="form-input" @bind="NewEmployee.Status">
+                                <option>Active</option>
+                                <option>Inactive</option>
+                                <option>Suspended</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel" @onclick="CloseAddEmployeeModal">Cancel</button>
+                    <button type="submit" class="btn-save">Save Employee</button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+}
+
+@code {
+
+    private bool ShowEmployeeModal = false;
+    private bool ShowPassword = false;
+    private string EmployeePassword = "";
+    private string ConfirmPassword = "";
+    private Employee NewEmployee = new();
+
+    private List<Employee> Employees = new()
+    {
+        new Employee
+        {
+            EmployeeId = "EMP001",
+            Name = "Juan Dela Cruz",
+            Username = "juan.delacruz",
+            Email = "juan@example.com",
+            Role = "Cashier",
+            Status = "Active",
+            IsOnline = true,
+            LastLogin = DateTime.Now.AddHours(-2)
+        },
+        new Employee
+        {
+            EmployeeId = "EMP002",
+            Name = "Maria Santos",
+            Username = "maria.santos",
+            Email = "maria@example.com",
+            Role = "Barista",
+            Status = "Active",
+            IsOnline = true,
+            LastLogin = DateTime.Now.AddMinutes(-30)
+        },
+        new Employee
+        {
+            EmployeeId = "EMP003",
+            Name = "Carlos Reyes",
+            Username = "carlos.reyes",
+            Email = "carlos@example.com",
+            Role = "Admin",
+            Status = "Active",
+            IsOnline = false,
+            LastLogin = DateTime.Now.AddDays(-1)
+        },
+        new Employee
+        {
+            EmployeeId = "EMP004",
+            Name = "Anna Garcia",
+            Username = "anna.garcia",
+            Email = "anna@example.com",
+            Role = "Kitchen Staff",
+            Status = "Inactive",
+            IsOnline = false,
+            LastLogin = DateTime.Now.AddDays(-5)
+        },
+        new Employee
+        {
+            EmployeeId = "EMP005",
+            Name = "Rosa Martinez",
+            Username = "rosa.martinez",
+            Email = "rosa@example.com",
+            Role = "Barista",
+            Status = "Active",
+            IsOnline = true,
+            LastLogin = DateTime.Now.AddHours(-3)
+        },
+        new Employee
+        {
+            EmployeeId = "EMP006",
+            Name = "Diego Fernandez",
+            Username = "diego.fernandez",
+            Email = "diego@example.com",
+            Role = "Cashier",
+            Status = "Suspended",
+            IsOnline = false,
+            LastLogin = DateTime.Now.AddDays(-10)
+        }
+    };
+
+    private void OpenAddEmployeeModal()
+    {
+        NewEmployee = new Employee { Status = "Active" };
+        EmployeePassword = "";
+        ConfirmPassword = "";
+        ShowEmployeeModal = true;
+    }
+
+    private void CloseAddEmployeeModal()
+    {
+        ShowEmployeeModal = false;
+    }
+
+    private void TogglePassword()
+    {
+        ShowPassword = !ShowPassword;
+    }
+
+    private void SaveEmployee()
+    {
+        if (string.IsNullOrEmpty(NewEmployee.Name) || string.IsNullOrEmpty(NewEmployee.Username))
+        {
+            return;
+        }
+
+        Employees.Add(new Employee
+        {
+            EmployeeId = NewEmployee.EmployeeId,
+            Name = NewEmployee.Name,
+            Username = NewEmployee.Username,
+            Email = NewEmployee.Email,
+            Role = NewEmployee.Role,
+            Status = NewEmployee.Status,
+            IsOnline = false,
+            LastLogin = null
+        });
+
+        CloseAddEmployeeModal();
+    }
+
+    private string GetRoleClass(string role) => role switch
+    {
+        "Admin" => "role-admin",
+        "Cashier" => "role-cashier",
+        "Barista" => "role-barista",
+        "Kitchen Staff" => "role-kitchen",
+        _ => ""
+    };
+
+    private string GetStatusClass(string status) => status switch
+    {
+        "Active" => "status-active",
+        "Inactive" => "status-inactive",
+        "Suspended" => "status-suspended",
+        _ => ""
+    };
+
+    public class Employee
+    {
+        public string EmployeeId { get; set; } = "";
+        public string Name { get; set; } = "";
+        public string Username { get; set; } = "";
+        public string Email { get; set; } = "";
+        public string Role { get; set; } = "";
+        public string Status { get; set; } = "";
+        public bool IsOnline { get; set; }
+        public DateTime? LastLogin { get; set; }
+    }
+}

@@ -1,0 +1,314 @@
+﻿@page "/settings"
+
+<link rel="stylesheet" href="css/settings.css" />
+
+<div class="settings-page">
+
+    <!-- PAGE HEADER -->
+    <div class="settings-header">
+
+        <div>
+
+            <h1>Settings</h1>
+
+            <p>
+                Manage your account and system preferences
+            </p>
+
+        </div>
+
+        <button class="save-btn">
+
+            <i class="fas fa-floppy-disk"></i>
+
+            Save Changes
+
+        </button>
+
+    </div>
+
+    <!-- PROFILE SECTION -->
+    <section class="settings-card">
+
+        <div class="card-header">
+
+            <div class="card-icon profile">
+                <i class="fas fa-user"></i>
+            </div>
+
+            <div>
+
+                <h2>User Profile</h2>
+
+                <p>
+                    Update your personal information
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="profile-content">
+
+            <!-- PROFILE PHOTO -->
+            <div class="profile-photo">
+
+                <img src="images/profile.jpg" />
+
+                <button class="change-photo-btn">
+                    Change Photo
+                </button>
+
+            </div>
+
+            <!-- FORM -->
+            <div class="profile-form">
+
+                <div class="input-group">
+
+                    <label>Full Name</label>
+
+                    <input type="text"
+                           placeholder="Enter full name"
+                           @bind="fullName" />
+
+                </div>
+
+                <div class="input-group">
+
+                    <label>Email Address</label>
+
+                    <input type="email"
+                           placeholder="Enter email"
+                           @bind="email" />
+
+                </div>
+
+                <div class="input-group">
+
+                    <label>Role</label>
+
+                    <input type="text"
+                           value="Administrator"
+                           disabled />
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- PASSWORD SECTION -->
+    <section class="settings-card">
+
+        <div class="card-header">
+
+            <div class="card-icon security">
+                <i class="fas fa-lock"></i>
+            </div>
+
+            <div>
+
+                <h2>Change Password</h2>
+
+                <p>
+                    Keep your account secure
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="password-grid">
+
+            <div class="input-group">
+
+                <label>Current Password</label>
+
+                <input type="password"
+                       placeholder="••••••••" />
+
+            </div>
+
+            <div class="input-group">
+
+                <label>New Password</label>
+
+                <input type="password"
+                       placeholder="••••••••" />
+
+            </div>
+
+            <div class="input-group">
+
+                <label>Confirm Password</label>
+
+                <input type="password"
+                       placeholder="••••••••" />
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- THEME SECTION -->
+    <section class="settings-card">
+
+        <div class="card-header">
+
+            <div class="card-icon theme">
+                <i class="fas fa-palette"></i>
+            </div>
+
+            <div>
+
+                <h2>Theme Preferences</h2>
+
+                <p>
+                    Customize your POS appearance
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="theme-options">
+
+            <!-- DARK -->
+            <button class="theme-card @(selectedTheme == "Dark" ? "active" : "")"
+                    @onclick='() => SelectTheme("Dark")'>
+
+                <div class="theme-preview dark-preview"></div>
+
+                <div class="theme-info">
+
+                    <h3>Dark Mode</h3>
+
+                    <p>
+                        Professional dark interface
+                    </p>
+
+                </div>
+
+            </button>
+
+            <!-- LIGHT -->
+            <button class="theme-card @(selectedTheme == "Light" ? "active" : "")"
+                    @onclick='() => SelectTheme("Light")'>
+
+                <div class="theme-preview light-preview"></div>
+
+                <div class="theme-info">
+
+                    <h3>Light Mode</h3>
+
+                    <p>
+                        Clean bright interface
+                    </p>
+
+                </div>
+
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- SYSTEM SETTINGS -->
+    <section class="settings-card">
+
+        <div class="card-header">
+
+            <div class="card-icon system">
+                <i class="fas fa-gear"></i>
+            </div>
+
+            <div>
+
+                <h2>System Preferences</h2>
+
+                <p>
+                    Configure POS behaviors
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="toggle-list">
+
+            <!-- TOGGLE -->
+            <div class="toggle-item">
+
+                <div>
+
+                    <h3>Enable Notifications</h3>
+
+                    <p>
+                        Receive system alerts and updates
+                    </p>
+
+                </div>
+
+                <label class="switch">
+
+                    <input type="checkbox"
+                           @bind="notificationsEnabled" />
+
+                    <span class="slider"></span>
+
+                </label>
+
+            </div>
+
+            <!-- TOGGLE -->
+            <div class="toggle-item">
+
+                <div>
+
+                    <h3>Auto Print Receipts</h3>
+
+                    <p>
+                        Automatically print receipts after payment
+                    </p>
+
+                </div>
+
+                <label class="switch">
+
+                    <input type="checkbox"
+                           @bind="autoPrintReceipts" />
+
+                    <span class="slider"></span>
+
+                </label>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+@code {
+
+    private string fullName = "John Doe";
+
+    private string email = "admin@versocafe.com";
+
+    private string selectedTheme = "Dark";
+
+    private bool notificationsEnabled = true;
+
+    private bool autoPrintReceipts = false;
+
+    private void SelectTheme(string theme)
+    {
+        selectedTheme = theme;
+    }
+
+}
