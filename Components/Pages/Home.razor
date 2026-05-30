@@ -1,7 +1,12 @@
 ﻿@page "/"
 @layout None
-@using System.Collections.Generic
+@using Blazored.LocalStorage
+@using POS_Cafe.Models
+@using POS_Cafe.Services
+@inject AuthService AuthService
+@inject ILocalStorageService LocalStorage
 @inject NavigationManager NavigationManager
+
 <head>
     <link rel="stylesheet" href="css/login.css" />
 </head>
@@ -9,9 +14,7 @@
 <div class="login-container">
     <div class="login-wrapper">
 
-        <!-- Login Form -->
         <div class="login-form-wrapper">
-            <!-- Logo Section -->
             <div class="login-logo-section">
                 <div class="login-logo">
                     <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
@@ -21,24 +24,23 @@
                 </div>
                 <h1>VERSO CAFE</h1>
             </div>
+
             <form @onsubmit="HandleLogin">
-                <!-- Email Input -->
                 <div class="form-group">
                     <div class="input-icon-wrapper">
                         <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                             <circle cx="12" cy="7" r="4"></circle>
                         </svg>
-                        <input type="email"
-                               id="email"
-                               @bind="userEmail"
-                               placeholder="User ID"
+                        <input type="text"
+                               id="username"
+                               @bind="userName"
+                               placeholder="Username"
                                required
                                class="form-input" />
                     </div>
                 </div>
 
-                <!-- Password Input -->
                 <div class="form-group">
                     <div class="input-icon-wrapper">
                         <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -73,7 +75,6 @@
                     </div>
                 </div>
 
-                <!-- Error Message -->
                 @if (!string.IsNullOrEmpty(errorMessage))
                 {
                     <div class="alert alert-error">
@@ -86,7 +87,6 @@
                     </div>
                 }
 
-                <!-- Submit Button -->
                 <button type="submit" class="btn-login" disabled="@isLoading">
                     @if (isLoading)
                     {
@@ -100,13 +100,17 @@
                 </button>
             </form>
 
-      
+            <div class="login-footer">
+                <span>Don't have an account?</span>
+                <a href="/register" class="login-link">Create one</a>
+            </div>
         </div>
+
     </div>
 </div>
 
 @code {
-    private string userEmail = "";
+    private string userName = "";
     private string userPassword = "";
     private bool showPassword = false;
     private string errorMessage = "";
@@ -119,46 +123,32 @@
 
         try
         {
-            // Simulate authentication delay
-            await Task.Delay(500);
+            var result = await AuthService.LoginAsync(userName, userPassword);
 
-            // Demo credentials validation
-            bool isValid = ValidateCredentials(userEmail, userPassword);
-
-            if (isValid)
+            // ✅ Use "is null" — correct null check for reference types
+            if (result is null)
             {
-                // Determine role based on email
-                string userRole = userEmail == "admin@verso.com" ? "admin" : "cashier";
-
-                // Store user info in session/state (you'd use AuthenticationStateProvider in real app)
-                // sessionStorage?.SetItemAsync("userRole", userRole);
-                // sessionStorage?.SetItemAsync("userEmail", userEmail);
-                // sessionStorage?.SetItemAsync("userName", userEmail.Split('@')[0]);
-
-                // Redirect based on role
-                string redirectUrl = userRole == "admin" ? "/admin" : "/dashboard";
-                NavigationManager.NavigateTo(redirectUrl);
+                errorMessage = "Invalid username or password.";
+                return;
             }
+
+            await LocalStorage.SetItemAsync("token", result.Token);
+            await LocalStorage.SetItemAsync("role", result.Role);
+            await LocalStorage.SetItemAsync("fullName", result.FullName);
+
+            if (result.Role == "Admin")
+                NavigationManager.NavigateTo("/admin");
             else
-            {
-                errorMessage = "Invalid email or password.";
-            }
+                NavigationManager.NavigateTo("/dashboard");
         }
         catch (Exception ex)
         {
-            errorMessage = "An error occurred during login. Please try again.";
-            Console.WriteLine($"Login error: {ex.Message}");
+            errorMessage = ex.Message;
         }
         finally
         {
             isLoading = false;
+            StateHasChanged();
         }
-    }
-
-    private bool ValidateCredentials(string email, string password)
-    {
-        // Demo validation - replace with actual authentication
-        return (email == "cashier@verso.com" && password == "password123") ||
-               (email == "admin@verso.com" && password == "admin123");
     }
 }

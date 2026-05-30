@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using Blazored.LocalStorage;
+using Microsoft.Extensions.Logging;
+using POS_Cafe.Services;
 
 namespace POS_Cafe
 {
@@ -16,8 +18,21 @@ namespace POS_Cafe
 
             builder.Services.AddMauiBlazorWebView();
 
+            builder.Services.AddScoped(sp =>
+            new HttpClient
+            {
+                BaseAddress =
+                    new Uri("https://localhost:7277/")
+            });
+
+            builder.Services.AddScoped<AuthService>();
+            builder.Services.AddBlazoredLocalStorage();
+            builder.Services.AddScoped<UserService>();
+
 #if DEBUG
-    		builder.Services.AddBlazorWebViewDeveloperTools();
+
+
+            builder.Services.AddBlazorWebViewDeveloperTools();
     		builder.Logging.AddDebug();
 #endif
 

@@ -1,0 +1,57 @@
+﻿@page "/setup-admin"
+@inject HttpClient Http
+@inject NavigationManager NavigationManager
+
+<h2>System Setup</h2>
+<p>Create initial admin account</p>
+
+<div>
+    <input placeholder="Username" @bind="username" />
+</div>
+
+<div>
+    <input placeholder="Full Name" @bind="fullName" />
+</div>
+
+<div>
+    <input type="password" placeholder="Password" @bind="password" />
+</div>
+
+<button @onclick="CreateAdmin">Create Admin</button>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <p>@message</p>
+}
+
+@code {
+    private string username;
+    private string fullName;
+    private string password;
+    private string message;
+
+    private async Task CreateAdmin()
+    {
+        var request = new
+        {
+            Username = username,
+            FullName = fullName,
+            Password = password
+        };
+
+        var response = await Http.PostAsJsonAsync(
+            "api/auth/create-admin",
+            request);
+
+        if (response.IsSuccessStatusCode)
+        {
+            message = "Admin created successfully. Redirecting...";
+            await Task.Delay(1500);
+            NavigationManager.NavigateTo("/");
+        }
+        else
+        {
+            message = "Failed to create admin.";
+        }
+    }
+}
