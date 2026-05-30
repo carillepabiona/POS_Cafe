@@ -1,523 +1,1026 @@
 ﻿@page "/menu-management"
-@using System.Collections.Generic
+@using System.Net.Http.Json
+@inject HttpClient Http
+@inject IJSRuntime JS
 
 <link rel="stylesheet" href="css/menu.css" />
 
-<div class="menu-container">
-    <!-- Header Section -->
-    <div class="menu-header">
-        <h1 class="page-title">Menu Management</h1>
-        <p class="page-subtitle">Organize and manage your products and menu items</p>
-        <button class="btn-add-item">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
+<div class="mm-root">
+
+    <!-- ── Header ──────────────────────────────────────────── -->
+    <div class="mm-header">
+        <div>
+            <h1 class="mm-title">Menu Management</h1>
+            <p class="mm-subtitle">Organize products, categories, add-ons &amp; pricing</p>
+        </div>
+        <button class="btn-primary" @onclick="OpenAddItemModal">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
             Add New Item
         </button>
     </div>
 
-    <!-- Navigation Tabs -->
-    <div class="menu-navigation">
-        <div class="nav-tabs">
-            <button class="nav-tab active" data-tab="items">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <rect x="3" y="3" width="7" height="7"></rect>
-                    <rect x="14" y="3" width="7" height="7"></rect>
-                    <rect x="14" y="14" width="7" height="7"></rect>
-                    <rect x="3" y="14" width="7" height="7"></rect>
-                </svg>
-                Menu Items
+    <!-- ── Tabs ─────────────────────────────────────────────── -->
+    <div class="mm-tabs">
+        @foreach (var tab in _tabs)
+        {
+            <button class="mm-tab @(_activeTab == tab.Key ? "active" : "")" @onclick="() => _activeTab = tab.Key">
+                @tab.Label
             </button>
-            <button class="nav-tab" data-tab="categories">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path d="M6 9l6-6 6 6M3 9h18v10c0 1-1 2-2 2H5c-1 0-2-1-2-2V9z"></path>
-                </svg>
-                Categories
-            </button>
-            <button class="nav-tab" data-tab="customizations">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <circle cx="12" cy="12" r="1"></circle>
-                    <path d="M12 1v6m0 6v6M4.22 4.22l4.24 4.24m2.12 2.12l4.24 4.24M1 12h6m6 0h6"></path>
-                </svg>
-                Customizations
-            </button>
-            <button class="nav-tab" data-tab="addons">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <rect x="2" y="7" width="20" height="14" rx="2"></rect>
-                    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
-                </svg>
-                Add-ons
-            </button>
-            <button class="nav-tab" data-tab="availability">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>
-                Availability
-            </button>
-            <button class="nav-tab" data-tab="pricing">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path d="M12 1v22m11-15H1"></path>
-                    <path d="M6 6c0-1.1.9-2 2-2h8c1.1 0 2 .9 2 2v2c0 1.1-.9 2-2 2h-8c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h8c1.1 0 2 .9 2 2v2c0 1.1-.9 2-2 2h-8c-1.1 0-2-.9-2-2z"></path>
-                </svg>
-                Pricing
-            </button>
-        </div>
+        }
     </div>
 
-    <!-- Content Sections -->
-    <div class="menu-content">
-        <!-- Menu Items Tab -->
-        <div class="tab-content active" id="items-tab">
-            <div class="section-header">
-                <h2>Menu Items</h2>
-                <div class="search-bar">
-                    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <path d="m21 21-4.35-4.35"></path>
-                    </svg>
-                    <input type="text" placeholder="Search items..." class="search-input">
-                </div>
-            </div>
+    <!-- ── Content ──────────────────────────────────────────── -->
+    <div class="mm-body">
 
-            <div class="items-grid">
-                @foreach (var item in MenuItems)
-                {
-                    <div class="item-card">
-                        <div class="item-image-wrapper">
-                            <img src="@item.ImageUrl" alt="@item.Name" class="item-image">
-                            <div class="item-status-badge @GetAvailabilityClass(item.IsAvailable)">
-                                @(item.IsAvailable ? "Available" : "Unavailable")
-                            </div>
-                        </div>
-                        <div class="item-details">
-                            <h3 class="item-name">@item.Name</h3>
-                            <p class="item-category">@item.Category</p>
-                            <p class="item-description">@item.Description</p>
-                            <div class="item-meta">
-                                <span class="meta-item">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                        <circle cx="12" cy="12" r="10"></circle>
-                                        <polyline points="12 6 12 12 16 14"></polyline>
-                                    </svg>
-                                    @item.PreparationTime min
-                                </span>
-                                <span class="meta-item price">₱@item.Price.ToString("0.00")</span>
-                            </div>
-                        </div>
-                        <div class="item-actions">
-                            <button class="btn-action btn-edit" title="Edit">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke-width="2" stroke-linecap="round" />
-                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke-width="2" stroke-linecap="round" />
-                                </svg>
-                            </button>
-                            <button class="btn-action btn-delete" title="Delete">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                    <polyline points="3 6 5 6 21 6"></polyline>
-                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke-width="2" stroke-linecap="round" />
-                                </svg>
-                            </button>
-                        </div>
+        @if (_loading)
+        {
+            <div class="loading-state">
+                <div class="spinner"></div>
+                <p>Loading…</p>
+            </div>
+        }
+        else
+        {
+
+            <!-- MENU ITEMS TAB -->
+            @if (_activeTab == "items")
+            {
+                <div class="section-bar">
+                    <div class="search-wrap">
+                        <svg class="search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" /></svg>
+                        <input class="search-input" type="text" placeholder="Search items…"
+                               @bind="_searchQuery" @bind:event="oninput" />
                     </div>
-                }
-            </div>
-        </div>
-
-        <!-- Categories Tab -->
-        <div class="tab-content" id="categories-tab">
-            <div class="section-header">
-                <h2>Categories</h2>
-                <button class="btn-add-secondary">+ Add Category</button>
-            </div>
-
-            <div class="categories-list">
-                @foreach (var category in Categories)
-                {
-                    <div class="category-item">
-                        <div class="category-info">
-                            <div class="category-color" style="background-color: @category.Color;"></div>
-                            <div>
-                                <h3 class="category-name">@category.Name</h3>
-                                <p class="category-count">@category.ItemCount items</p>
-                            </div>
-                        </div>
-                        <div class="category-actions">
-                            <button class="btn-small-action">Edit</button>
-                            <button class="btn-small-action btn-danger">Delete</button>
-                        </div>
-                    </div>
-                }
-            </div>
-        </div>
-
-        <!-- Customizations Tab -->
-        <div class="tab-content" id="customizations-tab">
-            <div class="section-header">
-                <h2>Customization Options</h2>
-                <button class="btn-add-secondary">+ Add Customization</button>
-            </div>
-
-            <div class="customizations-list">
-                @foreach (var customization in Customizations)
-                {
-                    <div class="customization-card">
-                        <div class="customization-header">
-                            <h3>@customization.Name</h3>
-                            <span class="customization-type">@customization.Type</span>
-                        </div>
-                        <div class="customization-options">
-                            @foreach (var option in customization.Options)
-                            {
-                                <div class="option-item">
-                                    <div class="option-indicator">
-                                        @if (customization.Type == "Radio")
-                                        {
-                                            <div class="radio-indicator"></div>
-                                        }
-                                        else
-                                        {
-                                            <div class="checkbox-indicator"></div>
-                                        }
-                                    </div>
-                                    <span class="option-label">@option</span>
-                                </div>
-                            }
-                        </div>
-                        <div class="customization-actions">
-                            <button class="btn-small-action">Edit</button>
-                            <button class="btn-small-action btn-danger">Delete</button>
-                        </div>
-                    </div>
-                }
-            </div>
-        </div>
-
-        <!-- Add-ons Tab -->
-        <div class="tab-content" id="addons-tab">
-            <div class="section-header">
-                <h2>Add-ons</h2>
-                <button class="btn-add-secondary">+ Add Add-on</button>
-            </div>
-
-            <div class="addons-list">
-                @foreach (var addon in Addons)
-                {
-                    <div class="addon-card">
-                        <div class="addon-header">
-                            <input type="checkbox" class="addon-checkbox" checked="@addon.IsActive">
-                            <div class="addon-info">
-                                <h3 class="addon-name">@addon.Name</h3>
-                                <p class="addon-category">@addon.Category</p>
-                            </div>
-                        </div>
-                        <div class="addon-price">
-                            <span class="price-label">+ ₱</span>
-                            <span class="price-value">@addon.Price.ToString("0.00")</span>
-                        </div>
-                        <div class="addon-actions">
-                            <button class="btn-small-action">Edit</button>
-                            <button class="btn-small-action btn-danger">Delete</button>
-                        </div>
-                    </div>
-                }
-            </div>
-        </div>
-
-        <!-- Availability Tab -->
-        <div class="tab-content" id="availability-tab">
-            <div class="section-header">
-                <h2>Item Availability</h2>
-            </div>
-
-            <div class="availability-grid">
-                @foreach (var item in MenuItems)
-                {
-                    <div class="availability-card">
-                        <div class="availability-header">
-                            <h3>@item.Name</h3>
-                            <label class="availability-toggle">
-                                <input type="checkbox" checked="@item.IsAvailable">
-                                <span class="toggle-slider"></span>
-                            </label>
-                        </div>
-                        <div class="availability-time">
-                            <label>Available from:</label>
-                            <input type="time" class="time-input" value="@item.AvailableFrom">
-                        </div>
-                        <div class="availability-time">
-                            <label>Available until:</label>
-                            <input type="time" class="time-input" value="@item.AvailableUntil">
-                        </div>
-                    </div>
-                }
-            </div>
-        </div>
-
-        <!-- Pricing Tab -->
-        <div class="tab-content" id="pricing-tab">
-            <div class="section-header">
-                <h2>Pricing Management</h2>
-            </div>
-
-            <div class="pricing-table-wrapper">
-                <table class="pricing-table">
-                    <thead>
-                        <tr>
-                            <th>Item Name</th>
-                            <th>Category</th>
-                            <th>Base Price</th>
-                            <th>Cost</th>
-                            <th>Margin</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in MenuItems)
+                    <select class="filter-select" @bind="_filterCategoryId">
+                        <option value="">All Categories</option>
+                        @foreach (var c in _categories)
                         {
-                            <tr>
-                                <td><strong>@item.Name</strong></td>
-                                <td>@item.Category</td>
-                                <td>₱@item.Price.ToString("0.00")</td>
-                                <td>₱@item.Cost.ToString("0.00")</td>
-                                <td>
-                                    <span class="margin-badge">
-                                        @((item.Price - item.Cost) / item.Price * 100).ToString("0")%
-                                    </span>
-                                </td>
-                                <td>
-                                    <button class="btn-small-action">Edit</button>
-                                </td>
-                            </tr>
+                            <option value="@c.Id">@c.CategoryName</option>
                         }
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Modal for Add/Edit Item -->
-<div class="modal-overlay" id="itemModal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h2>Add New Menu Item</h2>
-            <button class="btn-close">×</button>
-        </div>
-
-        <form class="menu-item-form">
-            <div class="form-row">
-                <div class="form-group">
-                    <label class="form-label">Item Name *</label>
-                    <input type="text" class="form-input" placeholder="e.g., Iced Caramel Latte" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Category *</label>
-                    <select class="form-input" required>
-                        <option>Select Category</option>
-                        <option>Coffee</option>
-                        <option>Tea</option>
-                        <option>Smoothies</option>
                     </select>
                 </div>
-            </div>
 
-            <div class="form-row">
-                <div class="form-group">
-                    <label class="form-label">Price (₱) *</label>
-                    <input type="number" class="form-input" placeholder="0.00" step="0.01" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Cost (₱)</label>
-                    <input type="number" class="form-input" placeholder="0.00" step="0.01">
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Description</label>
-                <textarea class="form-input form-textarea" placeholder="Describe your item..." rows="3"></textarea>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label class="form-label">Preparation Time (min) *</label>
-                    <input type="number" class="form-input" placeholder="5" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Product Image</label>
-                    <div class="file-input-wrapper">
-                        <input type="file" class="file-input" accept="image/*">
-                        <span class="file-label">Choose Image</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Customization Section -->
-            <div class="form-section">
-                <h3 class="section-title">Customizations</h3>
-                <div class="customization-form">
-                    <div class="customization-item">
-                        <h4>Sugar Level</h4>
-                        <div class="radio-group">
-                            <label class="radio-label">
-                                <input type="radio" name="sugar" value="25">
-                                <span class="radio-custom"></span>
-                                25%
-                            </label>
-                            <label class="radio-label">
-                                <input type="radio" name="sugar" value="50" checked>
-                                <span class="radio-custom"></span>
-                                50%
-                            </label>
-                            <label class="radio-label">
-                                <input type="radio" name="sugar" value="100">
-                                <span class="radio-custom"></span>
-                                100%
-                            </label>
+                <div class="items-grid">
+                    @foreach (var item in FilteredItems)
+                    {
+                        <div class="item-card">
+                            <div class="item-thumb">
+                                @if (!string.IsNullOrEmpty(item.ImageBase64))
+                                {
+                                    <img src="data:@item.ImageMimeType;base64,@item.ImageBase64" alt="@item.Name" />
+                                }
+                                else
+                                {
+                                    <div class="item-thumb-placeholder">
+                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>
+                                    </div>
+                                }
+                                <span class="avail-badge @(item.IsAvailable ? "avail-on" : "avail-off")">
+                                    @(item.IsAvailable ? "Available" : "Unavailable")
+                                </span>
+                            </div>
+                            <div class="item-body">
+                                <div class="item-cat-label">@item.CategoryName</div>
+                                <h3 class="item-name">@item.Name</h3>
+                                <p class="item-desc">@item.Description</p>
+                                <div class="item-meta">
+                                    <span class="meta-chip">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+                                        @item.PreparationTime min
+                                    </span>
+                                    <span class="meta-price">₱@item.Price.ToString("0.00")</span>
+                                </div>
+                            </div>
+                            <div class="item-actions">
+                                <button class="icon-btn edit-btn" title="Edit" @onclick="() => OpenEditItemModal(item)">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
+                                </button>
+                                <button class="icon-btn toggle-btn @(item.IsAvailable ? "toggle-on" : "toggle-off")" title="Toggle availability"
+                                        @onclick="() => ToggleAvailability(item)">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><polyline points="9 12 11 14 15 10" /></svg>
+                                </button>
+                                <button class="icon-btn delete-btn" title="Delete" @onclick="() => DeleteItem(item.Id)">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+                                </button>
+                            </div>
                         </div>
-                    </div>
-
-                    <div class="customization-item">
-                        <h4>Temperature</h4>
-                        <div class="radio-group">
-                            <label class="radio-label">
-                                <input type="radio" name="temperature" value="hot" checked>
-                                <span class="radio-custom"></span>
-                                Hot
-                            </label>
-                            <label class="radio-label">
-                                <input type="radio" name="temperature" value="cold">
-                                <span class="radio-custom"></span>
-                                Cold
-                            </label>
-                            <label class="radio-label">
-                                <input type="radio" name="temperature" value="iced">
-                                <span class="radio-custom"></span>
-                                Iced
-                            </label>
-                        </div>
-                    </div>
+                    }
                 </div>
-            </div>
+            }
 
-            <!-- Add-ons Section -->
-            <div class="form-section">
-                <h3 class="section-title">Add-ons</h3>
-                <div class="addons-form">
-                    <label class="checkbox-label">
-                        <input type="checkbox">
-                        <span class="checkbox-custom"></span>
-                        <div class="addon-option">
-                            <span class="addon-text">Extra Shot</span>
-                            <span class="addon-price">+₱30</span>
-                        </div>
-                    </label>
-                    <label class="checkbox-label">
-                        <input type="checkbox">
-                        <span class="checkbox-custom"></span>
-                        <div class="addon-option">
-                            <span class="addon-text">Whipped Cream</span>
-                            <span class="addon-price">+₱20</span>
-                        </div>
-                    </label>
-                    <label class="checkbox-label">
-                        <input type="checkbox">
-                        <span class="checkbox-custom"></span>
-                        <div class="addon-option">
-                            <span class="addon-text">Caramel Drizzle</span>
-                            <span class="addon-price">+₱15</span>
-                        </div>
-                    </label>
-                    <label class="checkbox-label">
-                        <input type="checkbox">
-                        <span class="checkbox-custom"></span>
-                        <div class="addon-option">
-                            <span class="addon-text">Extra Syrup</span>
-                            <span class="addon-price">+₱10</span>
-                        </div>
-                    </label>
+            <!-- CATEGORIES TAB -->
+            else if (_activeTab == "categories")
+            {
+                <div class="section-bar">
+                    <h2 class="section-title">Categories</h2>
+                    <button class="btn-secondary" @onclick="OpenAddCategoryModal">+ Add Category</button>
                 </div>
-            </div>
 
-            <div class="form-actions">
-                <button type="button" class="btn-cancel">Cancel</button>
-                <button type="submit" class="btn-submit">Save Item</button>
-            </div>
-        </form>
+                <div class="list-container">
+                    @foreach (var cat in _categories)
+                    {
+                        <div class="list-row">
+                            <div class="cat-dot" style="background:@cat.Color"></div>
+                            <div class="list-info">
+                                <strong>@cat.CategoryName</strong>
+                                <span class="list-sub">@cat.Description</span>
+                            </div>
+                            <span class="count-badge">@cat.ItemCount items</span>
+                            <span class="status-chip @(cat.IsActive ? "chip-active" : "chip-inactive")">
+                                @(cat.IsActive ? "Active" : "Inactive")
+                            </span>
+                            <div class="row-actions">
+                                <button class="txt-btn" @onclick="() => OpenEditCategoryModal(cat)">Edit</button>
+                                <button class="txt-btn danger" @onclick="() => DeleteCategory(cat.Id)">Delete</button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- CUSTOMIZATIONS TAB -->
+            else if (_activeTab == "customizations")
+            {
+                <div class="section-bar">
+                    <h2 class="section-title">Customizations</h2>
+                    <button class="btn-secondary" @onclick="OpenAddCustomizationModal">+ Add Customization</button>
+                </div>
+
+                <div class="card-grid">
+                    @foreach (var cust in _customizations)
+                    {
+                        <div class="cust-card">
+                            <div class="cust-card-header">
+                                <span class="cust-name">@cust.Name</span>
+                                <span class="type-badge @(cust.Type == "Radio" ? "badge-radio" : "badge-check")">@cust.Type</span>
+                            </div>
+                            <div class="cust-options">
+                                @foreach (var opt in cust.Options)
+                                {
+                                    <div class="opt-row">
+                                        <span class="opt-dot @(cust.Type == "Radio" ? "dot-radio" : "dot-check")"></span>
+                                        <span>@opt.OptionLabel</span>
+                                        @if (opt.PriceModifier != 0)
+                                        {
+                                            <span class="opt-price">+₱@opt.PriceModifier.ToString("0.00")</span>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            <div class="cust-card-footer">
+                                <button class="txt-btn" @onclick="() => OpenEditCustomizationModal(cust)">Edit</button>
+                                <button class="txt-btn danger" @onclick="() => DeleteCustomization(cust.Id)">Delete</button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- ADD-ONS TAB -->
+            else if (_activeTab == "addons")
+            {
+                <div class="section-bar">
+                    <h2 class="section-title">Add-ons</h2>
+                    <button class="btn-secondary" @onclick="OpenAddAddonModal">+ Add Add-on</button>
+                </div>
+
+                <div class="list-container">
+                    @foreach (var addon in _addons)
+                    {
+                        <div class="list-row">
+                            <span class="status-dot @(addon.IsActive ? "dot-on" : "dot-off")"></span>
+                            <div class="list-info">
+                                <strong>@addon.Name</strong>
+                                <span class="list-sub">@addon.Category</span>
+                            </div>
+                            <span class="addon-price-tag">+₱@addon.Price.ToString("0.00")</span>
+                            <div class="row-actions">
+                                <button class="txt-btn" @onclick="() => OpenEditAddonModal(addon)">Edit</button>
+                                <button class="txt-btn danger" @onclick="() => DeleteAddon(addon.Id)">Delete</button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- AVAILABILITY TAB -->
+            else if (_activeTab == "availability")
+            {
+                <div class="section-bar">
+                    <h2 class="section-title">Availability Schedule</h2>
+                </div>
+
+                <div class="avail-grid">
+                    @foreach (var item in _menuItems)
+                    {
+                        <div class="avail-card">
+                            <div class="avail-header">
+                                <span class="avail-name">@item.Name</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked="@item.IsAvailable"
+                                           @onchange="e => ToggleAvailabilityById(item.Id, (bool)e.Value!)" />
+                                    <span class="toggle-track"></span>
+                                </label>
+                            </div>
+                            <div class="avail-times">
+                                <div class="time-row">
+                                    <label>From</label>
+                                    <input type="time" class="time-input" value="@item.AvailableFrom" />
+                                </div>
+                                <div class="time-row">
+                                    <label>Until</label>
+                                    <input type="time" class="time-input" value="@item.AvailableUntil" />
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- PRICING TAB -->
+            else if (_activeTab == "pricing")
+            {
+                <div class="section-bar">
+                    <h2 class="section-title">Pricing Management</h2>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="pricing-table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Category</th>
+                                <th>Price (₱)</th>
+                                <th>Cost (₱)</th>
+                                <th>Margin</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in _menuItems)
+                            {
+                                <tr>
+                                    <td><strong>@item.Name</strong></td>
+                                    <td class="muted">@item.CategoryName</td>
+                                    <td>₱@item.Price.ToString("0.00")</td>
+                                    <td class="muted">₱@item.Cost.ToString("0.00")</td>
+                                    <td>
+                                        <span class="margin-chip @GetMarginClass(item.Margin)">
+                                            @item.Margin.ToString("0")%
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <button class="txt-btn" @onclick="() => OpenPricingModal(item)">Edit</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+        }
+        <!-- end !_loading -->
     </div>
 </div>
 
+
+<!-- ═══════════════════════════════════════════════════════════
+     MODALS
+════════════════════════════════════════════════════════════ -->
+<!-- Menu Item Modal -->
+@if (_showItemModal)
+{
+    <div class="modal-backdrop" @onclick="CloseModals">
+        <div class="modal" @onclick:stopPropagation="true">
+            <div class="modal-hdr">
+                <h2>@(_editingItem == null ? "Add New Item" : "Edit Item")</h2>
+                <button class="close-btn" @onclick="CloseModals">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Name *</label>
+                        <input class="form-input" @bind="_itemForm.Name" placeholder="e.g., Iced Caramel Latte" />
+                    </div>
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select class="form-input" @bind="_itemForm.CategoryId">
+                            <option value="">Select…</option>
+                            @foreach (var c in _categories)
+                            {
+                                <option value="@c.Id">@c.CategoryName</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Price (₱) *</label>
+                        <input class="form-input" type="number" @bind="_itemForm.Price" step="0.01" />
+                    </div>
+                    <div class="form-group">
+                        <label>Cost (₱)</label>
+                        <input class="form-input" type="number" @bind="_itemForm.Cost" step="0.01" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea class="form-input" rows="3" @bind="_itemForm.Description"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Prep Time (min)</label>
+                        <input class="form-input" type="number" @bind="_itemForm.PreparationTime" />
+                    </div>
+                    <div class="form-group">
+                        <label>Available</label>
+                        <label class="inline-toggle">
+                            <input type="checkbox" @bind="_itemForm.IsAvailable" />
+                            <span class="toggle-track"></span>
+                            <span class="toggle-label">@(_itemForm.IsAvailable ? "Yes" : "No")</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Available From</label>
+                        <input class="form-input" type="time"
+                               value="@_itemForm.AvailableFrom"
+                               @onchange="@(e => _itemForm.AvailableFrom = e.Value?.ToString() ?? "06:00")" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Available Until</label>
+                        <input class="form-input" type="time"
+                               value="@_itemForm.AvailableUntil"
+                               @onchange="@(e => _itemForm.AvailableUntil = e.Value?.ToString() ?? "22:00")" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Product Image</label>
+                    <InputFile class="file-input" OnChange="HandleImageUpload" accept="image/*" />
+                    @if (!string.IsNullOrEmpty(_itemForm.ImageBase64))
+                    {
+                        <img class="img-preview" src="data:@_itemForm.ImageMimeType;base64,@_itemForm.ImageBase64" />
+                    }
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" @onclick="CloseModals">Cancel</button>
+                <button class="btn-primary" @onclick="SaveItem" disabled="@_saving">
+                    @(_saving ? "Saving…" : "Save Item")
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Category Modal -->
+@if (_showCategoryModal)
+{
+    <div class="modal-backdrop" @onclick="CloseModals">
+        <div class="modal modal-sm" @onclick:stopPropagation="true">
+            <div class="modal-hdr">
+                <h2>@(_editingCategory == null ? "Add Category" : "Edit Category")</h2>
+                <button class="close-btn" @onclick="CloseModals">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Name *</label>
+                    <input class="form-input" @bind="_catForm.CategoryName" placeholder="e.g., Coffee" />
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <input class="form-input" @bind="_catForm.Description" />
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Color</label>
+                        <input class="form-input color-input" type="color" @bind="_catForm.Color" />
+                    </div>
+                    <div class="form-group">
+                        <label>Display Order</label>
+                        <input class="form-input" type="number" @bind="_catForm.DisplayOrder" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="inline-toggle">
+                        <input type="checkbox" @bind="_catForm.IsActive" />
+                        <span class="toggle-track"></span>
+                        <span class="toggle-label">Active</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" @onclick="CloseModals">Cancel</button>
+                <button class="btn-primary" @onclick="SaveCategory" disabled="@_saving">
+                    @(_saving ? "Saving…" : "Save")
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Customization Modal -->
+@if (_showCustomizationModal)
+{
+    <div class="modal-backdrop" @onclick="CloseModals">
+        <div class="modal" @onclick:stopPropagation="true">
+            <div class="modal-hdr">
+                <h2>@(_editingCustomization == null ? "Add Customization" : "Edit Customization")</h2>
+                <button class="close-btn" @onclick="CloseModals">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Name *</label>
+                        <input class="form-input" @bind="_custForm.Name" placeholder="e.g., Sugar Level" />
+                    </div>
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select class="form-input" @bind="_custForm.Type">
+                            <option value="Radio">Radio (single)</option>
+                            <option value="Checkbox">Checkbox (multiple)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="inline-toggle">
+                        <input type="checkbox" @bind="_custForm.IsRequired" />
+                        <span class="toggle-track"></span>
+                        <span class="toggle-label">Required</span>
+                    </label>
+                </div>
+                <div class="opts-section">
+                    <div class="opts-hdr">
+                        <span>Options</span>
+                        <button class="txt-btn" @onclick="AddCustomizationOption">+ Add Option</button>
+                    </div>
+                    @for (int i = 0; i < _custForm.Options.Count; i++)
+                    {
+                        var idx = i;
+                        <div class="opt-edit-row">
+                            <input class="form-input" placeholder="Label" @bind="_custForm.Options[idx].OptionLabel" />
+                            <input class="form-input short" type="number" placeholder="+₱" step="0.01"
+                                   @bind="_custForm.Options[idx].PriceModifier" />
+                            <label class="inline-toggle small">
+                                <input type="checkbox" @bind="_custForm.Options[idx].IsDefault" />
+                                <span class="toggle-track"></span>
+                                <span class="toggle-label">Default</span>
+                            </label>
+                            <button class="icon-btn delete-btn" @onclick="() => RemoveCustomizationOption(idx)">×</button>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" @onclick="CloseModals">Cancel</button>
+                <button class="btn-primary" @onclick="SaveCustomization" disabled="@_saving">
+                    @(_saving ? "Saving…" : "Save")
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Addon Modal -->
+@if (_showAddonModal)
+{
+    <div class="modal-backdrop" @onclick="CloseModals">
+        <div class="modal modal-sm" @onclick:stopPropagation="true">
+            <div class="modal-hdr">
+                <h2>@(_editingAddon == null ? "Add Add-on" : "Edit Add-on")</h2>
+                <button class="close-btn" @onclick="CloseModals">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Name *</label>
+                    <input class="form-input" @bind="_addonForm.Name" placeholder="e.g., Extra Shot" />
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <input class="form-input" @bind="_addonForm.Category" placeholder="e.g., Toppings" />
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Price (₱) *</label>
+                        <input class="form-input" type="number" @bind="_addonForm.Price" step="0.01" />
+                    </div>
+                    <div class="form-group">
+                        <label class="inline-toggle">
+                            <input type="checkbox" @bind="_addonForm.IsActive" />
+                            <span class="toggle-track"></span>
+                            <span class="toggle-label">Active</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" @onclick="CloseModals">Cancel</button>
+                <button class="btn-primary" @onclick="SaveAddon" disabled="@_saving">
+                    @(_saving ? "Saving…" : "Save")
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Pricing Modal -->
+@if (_showPricingModal && _pricingTarget != null)
+{
+    <div class="modal-backdrop" @onclick="CloseModals">
+        <div class="modal modal-sm" @onclick:stopPropagation="true">
+            <div class="modal-hdr">
+                <h2>Update Pricing — @_pricingTarget.Name</h2>
+                <button class="close-btn" @onclick="CloseModals">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Selling Price (₱)</label>
+                        <input class="form-input" type="number" @bind="_pricingForm.Price" step="0.01" />
+                    </div>
+                    <div class="form-group">
+                        <label>Cost (₱)</label>
+                        <input class="form-input" type="number" @bind="_pricingForm.Cost" step="0.01" />
+                    </div>
+                </div>
+                <div class="margin-preview">
+                    Margin:
+                    <strong>@((_pricingForm.Price > 0 ? (_pricingForm.Price - _pricingForm.Cost) / _pricingForm.Price * 100 : 0).ToString("0.0"))%</strong>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" @onclick="CloseModals">Cancel</button>
+                <button class="btn-primary" @onclick="SavePricing" disabled="@_saving">
+                    @(_saving ? "Saving…" : "Update Price")
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
 @code {
-    private List<MenuItem> MenuItems = new()
+    // ── Tabs ──────────────────────────────────────────────────────
+    private string _activeTab = "items";
+    private readonly (string Key, string Label)[] _tabs =
     {
-        new MenuItem { Name = "Iced Caramel Latte", Category = "Coffee", Price = 185, Cost = 65, Description = "Smooth espresso with creamy milk and caramel syrup", ImageUrl = "https://via.placeholder.com/200?text=Caramel+Latte", PreparationTime = 5, IsAvailable = true, AvailableFrom = "06:00", AvailableUntil = "22:00" },
-        new MenuItem { Name = "Iced Americano", Category = "Coffee", Price = 120, Cost = 40, Description = "Classic double espresso with ice", ImageUrl = "https://via.placeholder.com/200?text=Americano", PreparationTime = 3, IsAvailable = true, AvailableFrom = "06:00", AvailableUntil = "22:00" },
-        new MenuItem { Name = "Matcha Latte", Category = "Tea", Price = 165, Cost = 55, Description = "Creamy matcha green tea with milk", ImageUrl = "https://via.placeholder.com/200?text=Matcha+Latte", PreparationTime = 4, IsAvailable = true, AvailableFrom = "06:00", AvailableUntil = "22:00" },
-        new MenuItem { Name = "Strawberry Smoothie", Category = "Smoothies", Price = 180, Cost = 70, Description = "Fresh strawberries blended with yogurt", ImageUrl = "https://via.placeholder.com/200?text=Strawberry+Smoothie", PreparationTime = 6, IsAvailable = false, AvailableFrom = "08:00", AvailableUntil = "18:00" },
-        new MenuItem { Name = "Vanilla Cappuccino", Category = "Coffee", Price = 155, Cost = 50, Description = "Rich espresso with steamed milk and vanilla", ImageUrl = "https://via.placeholder.com/200?text=Cappuccino", PreparationTime = 5, IsAvailable = true, AvailableFrom = "06:00", AvailableUntil = "22:00" },
-        new MenuItem { Name = "Mango Lassi", Category = "Smoothies", Price = 150, Cost = 55, Description = "Tropical mango with yogurt and spices", ImageUrl = "https://via.placeholder.com/200?text=Mango+Lassi", PreparationTime = 4, IsAvailable = true, AvailableFrom = "08:00", AvailableUntil = "20:00" },
+        ("items",          "Menu Items"),
+        ("categories",     "Categories"),
+        ("customizations", "Customizations"),
+        ("addons",         "Add-ons"),
+        ("availability",   "Availability"),
+        ("pricing",        "Pricing"),
     };
 
-    private List<Category> Categories = new()
-    {
-        new Category { Name = "Coffee", Color = "#8B4513", ItemCount = 12 },
-        new Category { Name = "Tea", Color = "#DAA520", ItemCount = 8 },
-        new Category { Name = "Smoothies", Color = "#FF69B4", ItemCount = 10 },
-        new Category { Name = "Desserts", Color = "#CD853F", ItemCount = 6 },
-    };
+    // ── State ──────────────────────────────────────────────────────
+    private bool _loading = true;
+    private bool _saving = false;
 
-    private List<Customization> Customizations = new()
-    {
-        new Customization { Name = "Sugar Level", Type = "Radio", Options = new List<string> { "25%", "50%", "100%" } },
-        new Customization { Name = "Temperature", Type = "Radio", Options = new List<string> { "Hot", "Cold", "Iced" } },
-        new Customization { Name = "Size", Type = "Radio", Options = new List<string> { "Small", "Medium", "Large" } },
-    };
+    private List<MenuItemDto> _menuItems = new();
+    private List<CategoryDto> _categories = new();
+    private List<CustomizationDto> _customizations = new();
+    private List<AddonDto> _addons = new();
 
-    private List<Addon> Addons = new()
-    {
-        new Addon { Name = "Extra Shot", Category = "Coffee Add-ons", Price = 30, IsActive = true },
-        new Addon { Name = "Whipped Cream", Category = "Toppings", Price = 20, IsActive = true },
-        new Addon { Name = "Caramel Drizzle", Category = "Syrups", Price = 15, IsActive = true },
-        new Addon { Name = "Extra Syrup", Category = "Syrups", Price = 10, IsActive = true },
-        new Addon { Name = "Chocolate Chips", Category = "Toppings", Price = 15, IsActive = true },
-    };
+    private string _searchQuery = "";
+    private string _filterCategoryId = "";
 
-    private string GetAvailabilityClass(bool isAvailable) => isAvailable ? "status-available" : "status-unavailable";
+    private IEnumerable<MenuItemDto> FilteredItems => _menuItems
+        .Where(i => string.IsNullOrEmpty(_searchQuery) ||
+                    i.Name.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase) ||
+                    i.CategoryName.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase))
+        .Where(i => string.IsNullOrEmpty(_filterCategoryId) ||
+                    i.CategoryId.ToString() == _filterCategoryId);
 
-    public class MenuItem
+    // ── Load ───────────────────────────────────────────────────────
+    protected override async Task OnInitializedAsync()
     {
-        public string Name { get; set; }
-        public string Category { get; set; }
+        await LoadAll();
+        _loading = false;
+    }
+
+    private async Task LoadAll()
+    {
+        _categories = await Http.GetFromJsonAsync<List<CategoryDto>>("api/categories") ?? new();
+        _menuItems = await Http.GetFromJsonAsync<List<MenuItemDto>>("api/menu-items") ?? new();
+        _customizations = await Http.GetFromJsonAsync<List<CustomizationDto>>("api/customizations") ?? new();
+        _addons = await Http.GetFromJsonAsync<List<AddonDto>>("api/addons") ?? new();
+    }
+
+    // ── Menu Items ─────────────────────────────────────────────────
+    private bool _showItemModal = false;
+    private MenuItemDto? _editingItem;
+    private ItemFormModel _itemForm = new();
+
+    private void OpenAddItemModal()
+    {
+        _editingItem = null;
+        _itemForm = new();
+        _showItemModal = true;
+    }
+
+    private void OpenEditItemModal(MenuItemDto item)
+    {
+        _editingItem = item;
+        _itemForm = new ItemFormModel
+        {
+            Name = item.Name,
+            CategoryId = item.CategoryId.ToString(),
+            Description = item.Description ?? "",
+            Price = item.Price,
+            Cost = item.Cost,
+            PreparationTime = item.PreparationTime,
+            IsAvailable = item.IsAvailable,
+            AvailableFrom = item.AvailableFrom,
+            AvailableUntil = item.AvailableUntil,
+            ImageBase64 = item.ImageBase64,
+            ImageMimeType = item.ImageMimeType,
+        };
+        _showItemModal = true;
+    }
+
+    private async Task HandleImageUpload(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        if (file == null) return;
+        var buffer = new byte[file.Size];
+        await file.OpenReadStream(maxAllowedSize: 5_000_000).ReadAsync(buffer);
+        _itemForm.ImageBase64 = Convert.ToBase64String(buffer);
+        _itemForm.ImageMimeType = file.ContentType;
+    }
+
+    private async Task SaveItem()
+    {
+        if (string.IsNullOrWhiteSpace(_itemForm.Name) ||
+            string.IsNullOrEmpty(_itemForm.CategoryId)) return;
+
+        _saving = true;
+        var req = new CreateMenuItemRequest(
+            Guid.Parse(_itemForm.CategoryId),
+            _itemForm.Name,
+            _itemForm.Description,
+            _itemForm.Price,
+            _itemForm.Cost,
+            _itemForm.PreparationTime,
+            _itemForm.IsAvailable,
+            _itemForm.AvailableFrom,
+            _itemForm.AvailableUntil,
+            _itemForm.ImageBase64,
+            _itemForm.ImageMimeType,
+            0, null, null
+        );
+
+        if (_editingItem == null)
+            await Http.PostAsJsonAsync("api/menu-items", req);
+        else
+            await Http.PutAsJsonAsync($"api/menu-items/{_editingItem.Id}", req);
+
+        _menuItems = await Http.GetFromJsonAsync<List<MenuItemDto>>("api/menu-items") ?? new();
+        _categories = await Http.GetFromJsonAsync<List<CategoryDto>>("api/categories") ?? new();
+        _saving = false;
+        CloseModals();
+    }
+
+    private async Task ToggleAvailability(MenuItemDto item)
+    {
+        await Http.PatchAsJsonAsync($"api/menu-items/{item.Id}/availability",
+            new ToggleAvailabilityRequest(!item.IsAvailable));
+        _menuItems = await Http.GetFromJsonAsync<List<MenuItemDto>>("api/menu-items") ?? new();
+    }
+
+    private async Task ToggleAvailabilityById(Guid id, bool value)
+    {
+        await Http.PatchAsJsonAsync($"api/menu-items/{id}/availability",
+            new ToggleAvailabilityRequest(value));
+        _menuItems = await Http.GetFromJsonAsync<List<MenuItemDto>>("api/menu-items") ?? new();
+    }
+
+    private async Task DeleteItem(Guid id)
+    {
+        if (!await JS.InvokeAsync<bool>("confirm", "Delete this item?")) return;
+        await Http.DeleteAsync($"api/menu-items/{id}");
+        _menuItems.RemoveAll(m => m.Id == id);
+    }
+
+    // ── Categories ─────────────────────────────────────────────────
+    private bool _showCategoryModal = false;
+    private CategoryDto? _editingCategory;
+    private CategoryFormModel _catForm = new();
+
+    private void OpenAddCategoryModal()
+    {
+        _editingCategory = null;
+        _catForm = new();
+        _showCategoryModal = true;
+    }
+
+    private void OpenEditCategoryModal(CategoryDto cat)
+    {
+        _editingCategory = cat;
+        _catForm = new CategoryFormModel
+        {
+            CategoryName = cat.CategoryName,
+            Description = cat.Description ?? "",
+            Color = cat.Color,
+            DisplayOrder = cat.DisplayOrder,
+            IsActive = cat.IsActive
+        };
+        _showCategoryModal = true;
+    }
+
+    private async Task SaveCategory()
+    {
+        if (string.IsNullOrWhiteSpace(_catForm.CategoryName)) return;
+        _saving = true;
+
+        if (_editingCategory == null)
+        {
+            var req = new CreateCategoryRequest(
+                _catForm.CategoryName, _catForm.Description, _catForm.Color,
+                _catForm.DisplayOrder, _catForm.IsActive);
+            await Http.PostAsJsonAsync("api/categories", req);
+        }
+        else
+        {
+            var req = new UpdateCategoryRequest(
+                _catForm.CategoryName, _catForm.Description, _catForm.Color,
+                _catForm.DisplayOrder, _catForm.IsActive);
+            await Http.PutAsJsonAsync($"api/categories/{_editingCategory.Id}", req);
+        }
+
+        _categories = await Http.GetFromJsonAsync<List<CategoryDto>>("api/categories") ?? new();
+        _saving = false;
+        CloseModals();
+    }
+
+    private async Task DeleteCategory(Guid id)
+    {
+        if (!await JS.InvokeAsync<bool>("confirm", "Delete this category? All items will also be deleted.")) return;
+        await Http.DeleteAsync($"api/categories/{id}");
+        _categories.RemoveAll(c => c.Id == id);
+        _menuItems.RemoveAll(m => m.CategoryId == id);
+    }
+
+    // ── Customizations ─────────────────────────────────────────────
+    private bool _showCustomizationModal = false;
+    private CustomizationDto? _editingCustomization;
+    private CustomizationFormModel _custForm = new();
+
+    private void OpenAddCustomizationModal()
+    {
+        _editingCustomization = null;
+        _custForm = new();
+        _showCustomizationModal = true;
+    }
+
+    private void OpenEditCustomizationModal(CustomizationDto cust)
+    {
+        _editingCustomization = cust;
+        _custForm = new CustomizationFormModel
+        {
+            Name = cust.Name,
+            Type = cust.Type,
+            IsRequired = cust.IsRequired,
+            DisplayOrder = cust.DisplayOrder,
+            Options = cust.Options.Select(o => new OptionFormModel
+            {
+                Id = o.Id,
+                OptionLabel = o.OptionLabel,
+                PriceModifier = o.PriceModifier,
+                IsDefault = o.IsDefault,
+                DisplayOrder = o.DisplayOrder
+            }).ToList()
+        };
+        _showCustomizationModal = true;
+    }
+
+    private void AddCustomizationOption() =>
+        _custForm.Options.Add(new OptionFormModel { DisplayOrder = _custForm.Options.Count });
+
+    private void RemoveCustomizationOption(int idx) =>
+        _custForm.Options.RemoveAt(idx);
+
+    private async Task SaveCustomization()
+    {
+        _saving = true;
+
+        if (_editingCustomization == null)
+        {
+            var req = new CreateCustomizationRequest(
+                _custForm.Name, _custForm.Type, _custForm.IsRequired, _custForm.DisplayOrder,
+                _custForm.Options.Select((o, i) => new CreateCustomizationOptionRequest(
+                    o.OptionLabel, o.PriceModifier, o.IsDefault, i)).ToList());
+            await Http.PostAsJsonAsync("api/customizations", req);
+        }
+        else
+        {
+            var req = new UpdateCustomizationRequest(
+                _custForm.Name, _custForm.Type, _custForm.IsRequired, _custForm.DisplayOrder,
+                _custForm.Options.Select((o, i) => new UpdateCustomizationOptionRequest(
+                    o.Id, o.OptionLabel, o.PriceModifier, o.IsDefault, i)).ToList());
+            await Http.PutAsJsonAsync($"api/customizations/{_editingCustomization.Id}", req);
+        }
+
+        _customizations = await Http.GetFromJsonAsync<List<CustomizationDto>>("api/customizations") ?? new();
+        _saving = false;
+        CloseModals();
+    }
+
+    private async Task DeleteCustomization(Guid id)
+    {
+        if (!await JS.InvokeAsync<bool>("confirm", "Delete this customization?")) return;
+        await Http.DeleteAsync($"api/customizations/{id}");
+        _customizations.RemoveAll(c => c.Id == id);
+    }
+
+    // ── Add-ons ────────────────────────────────────────────────────
+    private bool _showAddonModal = false;
+    private AddonDto? _editingAddon;
+    private AddonFormModel _addonForm = new();
+
+    private void OpenAddAddonModal()
+    {
+        _editingAddon = null;
+        _addonForm = new();
+        _showAddonModal = true;
+    }
+
+    private void OpenEditAddonModal(AddonDto addon)
+    {
+        _editingAddon = addon;
+        _addonForm = new AddonFormModel
+        {
+            Name = addon.Name,
+            Category = addon.Category ?? "",
+            Price = addon.Price,
+            IsActive = addon.IsActive
+        };
+        _showAddonModal = true;
+    }
+
+    private async Task SaveAddon()
+    {
+        _saving = true;
+
+        if (_editingAddon == null)
+        {
+            var req = new CreateAddonRequest(_addonForm.Name, _addonForm.Category, _addonForm.Price, _addonForm.IsActive);
+            await Http.PostAsJsonAsync("api/addons", req);
+        }
+        else
+        {
+            var req = new UpdateAddonRequest(_addonForm.Name, _addonForm.Category, _addonForm.Price, _addonForm.IsActive);
+            await Http.PutAsJsonAsync($"api/addons/{_editingAddon.Id}", req);
+        }
+
+        _addons = await Http.GetFromJsonAsync<List<AddonDto>>("api/addons") ?? new();
+        _saving = false;
+        CloseModals();
+    }
+
+    private async Task DeleteAddon(Guid id)
+    {
+        if (!await JS.InvokeAsync<bool>("confirm", "Delete this add-on?")) return;
+        await Http.DeleteAsync($"api/addons/{id}");
+        _addons.RemoveAll(a => a.Id == id);
+    }
+
+    // ── Pricing ────────────────────────────────────────────────────
+    private bool _showPricingModal = false;
+    private MenuItemDto? _pricingTarget;
+    private PricingFormModel _pricingForm = new();
+
+    private void OpenPricingModal(MenuItemDto item)
+    {
+        _pricingTarget = item;
+        _pricingForm = new PricingFormModel { Price = item.Price, Cost = item.Cost };
+        _showPricingModal = true;
+    }
+
+    private async Task SavePricing()
+    {
+        if (_pricingTarget == null) return;
+        _saving = true;
+        await Http.PatchAsJsonAsync($"api/menu-items/{_pricingTarget.Id}/price",
+            new UpdatePriceRequest(_pricingForm.Price, _pricingForm.Cost));
+        _menuItems = await Http.GetFromJsonAsync<List<MenuItemDto>>("api/menu-items") ?? new();
+        _saving = false;
+        CloseModals();
+    }
+
+    // ── Helpers ────────────────────────────────────────────────────
+    private void CloseModals()
+    {
+        _showItemModal = false;
+        _showCategoryModal = false;
+        _showCustomizationModal = false;
+        _showAddonModal = false;
+        _showPricingModal = false;
+    }
+
+    private static string GetMarginClass(decimal margin) =>
+        margin >= 50 ? "margin-high" : margin >= 30 ? "margin-mid" : "margin-low";
+
+    // ── Form Models ────────────────────────────────────────────────
+    public class ItemFormModel
+    {
+        public string Name { get; set; } = "";
+        public string CategoryId { get; set; } = "";
+        public string? Description { get; set; }
         public decimal Price { get; set; }
         public decimal Cost { get; set; }
-        public string Description { get; set; }
-        public string ImageUrl { get; set; }
-        public int PreparationTime { get; set; }
-        public bool IsAvailable { get; set; }
-        public string AvailableFrom { get; set; }
-        public string AvailableUntil { get; set; }
+        public int PreparationTime { get; set; } = 5;
+        public bool IsAvailable { get; set; } = true;
+        public string AvailableFrom { get; set; } = "06:00";
+        public string AvailableUntil { get; set; } = "22:00";
+        public string? ImageBase64 { get; set; }
+        public string? ImageMimeType { get; set; }
     }
 
-    public class Category
+    public class CategoryFormModel
     {
-        public string Name { get; set; }
-        public string Color { get; set; }
-        public int ItemCount { get; set; }
+        public string CategoryName { get; set; } = "";
+        public string? Description { get; set; }
+        public string Color { get; set; } = "#8B4513";
+        public int DisplayOrder { get; set; }
+        public bool IsActive { get; set; } = true;
     }
 
-    public class Customization
+    public class CustomizationFormModel
     {
-        public string Name { get; set; }
-        public string Type { get; set; }
-        public List<string> Options { get; set; }
+        public string Name { get; set; } = "";
+        public string Type { get; set; } = "Radio";
+        public bool IsRequired { get; set; }
+        public int DisplayOrder { get; set; }
+        public List<OptionFormModel> Options { get; set; } = new();
     }
 
-    public class Addon
+    public class OptionFormModel
     {
-        public string Name { get; set; }
-        public string Category { get; set; }
+        public Guid? Id { get; set; }
+        public string OptionLabel { get; set; } = "";
+        public decimal PriceModifier { get; set; }
+        public bool IsDefault { get; set; }
+        public int DisplayOrder { get; set; }
+    }
+
+    public class AddonFormModel
+    {
+        public string Name { get; set; } = "";
+        public string? Category { get; set; }
         public decimal Price { get; set; }
-        public bool IsActive { get; set; }
+        public bool IsActive { get; set; } = true;
     }
+
+    public class PricingFormModel
+    {
+        public decimal Price { get; set; }
+        public decimal Cost { get; set; }
+    }
+
+    // ── DTOs (keep in sync with backend or move to shared project) ─
+    public record MenuItemDto(Guid Id, Guid CategoryId, string CategoryName, string Name,
+        string? Description, decimal Price, decimal Cost, decimal Margin,
+        int PreparationTime, bool IsAvailable, string AvailableFrom, string AvailableUntil,
+        string? ImageBase64, string? ImageMimeType, int DisplayOrder);
+
+    public record CategoryDto(Guid Id, string CategoryName, string? Description,
+        string Color, int DisplayOrder, bool IsActive, int ItemCount);
+
+    public record CustomizationDto(Guid Id, string Name, string Type, bool IsRequired,
+        int DisplayOrder, List<CustomizationOptionDto> Options);
+
+    public record CustomizationOptionDto(Guid Id, string OptionLabel, decimal PriceModifier,
+        bool IsDefault, int DisplayOrder);
+
+    public record AddonDto(Guid Id, string Name, string? Category, decimal Price, bool IsActive);
+
+    public record CreateMenuItemRequest(Guid CategoryId, string Name, string? Description,
+        decimal Price, decimal Cost, int PreparationTime, bool IsAvailable,
+        string AvailableFrom, string AvailableUntil, string? ImageBase64, string? ImageMimeType,
+        int DisplayOrder, List<Guid>? CustomizationIds, List<Guid>? AddonIds);
+
+    public record CreateCategoryRequest(string CategoryName, string? Description,
+        string Color, int DisplayOrder, bool IsActive);
+
+    public record UpdateCategoryRequest(string CategoryName, string? Description,
+        string Color, int DisplayOrder, bool IsActive);
+
+    public record CreateCustomizationRequest(string Name, string Type, bool IsRequired,
+        int DisplayOrder, List<CreateCustomizationOptionRequest> Options);
+
+    public record CreateCustomizationOptionRequest(string OptionLabel, decimal PriceModifier,
+        bool IsDefault, int DisplayOrder);
+
+    public record UpdateCustomizationRequest(string Name, string Type, bool IsRequired,
+        int DisplayOrder, List<UpdateCustomizationOptionRequest> Options);
+
+    public record UpdateCustomizationOptionRequest(Guid? Id, string OptionLabel,
+        decimal PriceModifier, bool IsDefault, int DisplayOrder);
+
+    public record CreateAddonRequest(string Name, string? Category, decimal Price, bool IsActive);
+    public record UpdateAddonRequest(string Name, string? Category, decimal Price, bool IsActive);
+    public record ToggleAvailabilityRequest(bool IsAvailable);
+    public record UpdatePriceRequest(decimal Price, decimal Cost);
 }
